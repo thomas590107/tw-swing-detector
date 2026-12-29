@@ -38,3 +38,9 @@ python3 run_pipeline.py --refresh
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+### 4. GitHub Actions 每日盤後自動更新
+- 排程設定於 `.github/workflows/daily_update.yml`：每週一至週五 **台灣時間 16:00（UTC 08:00）** 自動執行。
+- 自動流程：抓取最新 TWSE/TPEx 流動性名單與未還原收盤資料 → 執行 10 年期重算與單元測試驗證 → 同步 `docs/index.html` → 僅於有新資料時提交推送（休市日自動略過），並觸發 GitHub Pages 自動重新部署。
+- 您也可隨時至倉庫頁面的 **Actions → Daily Taiwan Stock Swing Update → Run workflow** 手動立即觸發更新。
+

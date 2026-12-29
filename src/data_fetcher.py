@@ -199,9 +199,10 @@ def fetch_candidate_universe() -> List[Dict[str, object]]:
 def fetch_yahoo_symbol(yahoo_sym: str) -> Optional[pd.DataFrame]:
     """向 Yahoo Finance v8 Chart API 下載未還原 OHLCV 與除息事件（UTC+8 日期）。"""
     encoded = quote(yahoo_sym, safe="")
+    period2 = max(YAHOO_PERIOD2, int(time.time()) + 172800)
     url = (
         f"https://query1.finance.yahoo.com/v8/finance/chart/{encoded}"
-        f"?period1={YAHOO_PERIOD1}&period2={YAHOO_PERIOD2}&interval=1d&events=div,split"
+        f"?period1={YAHOO_PERIOD1}&period2={period2}&interval=1d&events=div,split"
     )
     payload = _request_json(url, timeout=18, retries=3)
     if not isinstance(payload, dict):
@@ -599,6 +600,11 @@ def load_all_data(
                 if df is not None and len(df) >= MIN_HISTORY_BARS:
                     df.to_csv(RAW_DIR / f"{_safe_filename(code)}.csv", index=False)
                     stock_dfs[code] = df
+                else:
+                    # 若單檔更新失敗，安全回退既有快取避免樣本流失
+                    fallback_df = _load_csv_cache(RAW_DIR / f"{_safe_filename(code)}.csv")
+                    if fallback_df is not None and len(fallback_df) >= MIN_HISTORY_BARS:
+                        stock_dfs[code] = fallback_df
                 if done % 30 == 0 or done == len(to_download):
                     LOGGER.info("下載進度 %d / %d（有效個股累計 %d 檔）", done, len(to_download), len(stock_dfs))
 
@@ -616,14 +622,14 @@ def load_all_data(
     stock_dfs = {k: v for k, v in stock_dfs.items() if k in final_codes}
     tpex_dfs = {str(r["code"]): stock_dfs[str(r["code"])] for _, r in universe_df.iterrows() if r["market"] == "TPEx"}
 
-    # 3. 櫃買指數 (OTC)：若快取日期落後於加權指數，自動強制補齊
+    # 3. 櫃買指數 (OTC)：若有快取則增量補抓當月與上月（跨月安全），無快取才抓全歷史
     otc_cached = _load_csv_cache(RAW_DIR / "OTC.csv")
     need_otc_refresh = refresh or (otc_cached is None) or (str(otc_cached["date"].max()) < str(twii_df["date"].max()))
-    if need_otc_refresh and not use_cache and otc_cached is not None:
-        # 僅補抓最新月份並與舊快取合併，避免重複請求 124 個月
+    if need_otc_refresh and not use_cache and otc_cached is not None and len(otc_cached) >= len(twii_df) * 0.8:
         end_date = str(twii_df["date"].max())
         ey, em = int(end_date[:4]), int(end_date[5:7])
-        recent_rows = _fetch_tpex_index_month((ey, em))
+        py, pm = (ey - 1, 12) if em == 1 else (ey, em - 1)
+        recent_rows = _fetch_tpex_index_month((py, pm)) + _fetch_tpex_index_month((ey, em))
         if recent_rows:
             merged_otc = (
                 pd.concat([otc_cached, pd.DataFrame(recent_rows)[RAW_COLUMNS]], ignore_index=True)
@@ -633,7 +639,7 @@ def load_all_data(
             )
             merged_otc.to_csv(RAW_DIR / "OTC.csv", index=False)
             otc_df = merged_otc
-            LOGGER.info("已補齊櫃買指數 OTC 最新月份至 %s（共 %d 筆）", otc_df["date"].max(), len(otc_df))
+            LOGGER.info("已增量補齊櫃買指數 OTC（%04d/%02d～%04d/%02d）至 %s（共 %d 筆）", py, pm, ey, em, otc_df["date"].max(), len(otc_df))
         else:
             otc_df = fetch_otc_index(twii_df, tpex_dfs, refresh=True, use_cache=False)
     else:

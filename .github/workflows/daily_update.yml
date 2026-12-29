@@ -1,0 +1,70 @@
+name: Daily Taiwan Stock Swing Update
+
+on:
+  schedule:
+    # 台灣時間週一至週五 16:00（UTC+8）＝ UTC 08:00，於台股收盤與盤後資料公布後自動執行
+    - cron: '0 8 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-tw-swing-update
+  cancel-in-progress: false
+
+jobs:
+  update-dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore raw market data cache
+        uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: tw-raw-data-${{ github.run_id }}
+          restore-keys: |
+            tw-raw-data-
+
+      - name: Fetch latest Taiwan market data and rebuild dashboard
+        run: python3 run_pipeline.py --refresh
+
+      - name: Run automated unit tests (No-Lookahead & HTML integrity)
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Sync dashboard to GitHub Pages (/docs/index.html)
+        run: |
+          mkdir -p docs
+          cp output/tw_swing_dashboard.html docs/index.html
+
+      - name: Commit and push updated data & dashboard
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          LATEST_DATE=$(python3 -c "import json; print(json.load(open('output/evaluation_summary.json', encoding='utf-8')).get('latest_date', 'unknown'))")
+          echo "Latest trading date: ${LATEST_DATE}"
+
+          git add data/universe.csv docs/index.html output/
+          if git diff --cached --quiet; then
+            echo "今日無新增資料變動（可能為台股休市日），略過提交。"
+            exit 0
+          fi
+
+          git commit -m "chore(data): 每日盤後自動更新台股資料與儀表板 (${LATEST_DATE})"
+          git push origin HEAD:main
