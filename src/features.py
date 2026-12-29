@@ -95,14 +95,24 @@ def compute_market_breadth(twii_df: pd.DataFrame, stock_dfs: Dict[str, pd.DataFr
         rsi_gt70_cols[code] = (re_rsi > 70.0).where(re_rsi.notna(), np.nan)
 
     breadth = pd.DataFrame({"date": dates})
-    breadth["breadth_active_n"] = pd.DataFrame(active_cols).sum(axis=1).to_numpy()
-    breadth["breadth_ma20"] = (pd.DataFrame(above_ma20_cols).mean(axis=1, skipna=True) * 100.0).to_numpy()
-    breadth["breadth_ma60"] = (pd.DataFrame(above_ma60_cols).mean(axis=1, skipna=True) * 100.0).to_numpy()
-    breadth["breadth_nh20"] = (pd.DataFrame(nh20_cols).mean(axis=1, skipna=True) * 100.0).to_numpy()
-    breadth["breadth_nl20"] = (pd.DataFrame(nl20_cols).mean(axis=1, skipna=True) * 100.0).to_numpy()
+    active_n = pd.DataFrame(active_cols).sum(axis=1).to_numpy()
+    breadth["breadth_active_n"] = active_n
+    min_active = max(3, int(len(stock_dfs) * 0.2))
+    low_cov = active_n < min_active
+
+    for col_name, col_dict in [
+        ("breadth_ma20", above_ma20_cols),
+        ("breadth_ma60", above_ma60_cols),
+        ("breadth_nh20", nh20_cols),
+        ("breadth_nl20", nl20_cols),
+        ("breadth_rsi_lt30", rsi_lt30_cols),
+        ("breadth_rsi_gt70", rsi_gt70_cols),
+    ]:
+        s_val = pd.Series(pd.DataFrame(col_dict).mean(axis=1, skipna=True).to_numpy() * 100.0)
+        s_val = s_val.mask(low_cov, np.nan).ffill()
+        breadth[col_name] = s_val.to_numpy()
+
     breadth["breadth_nh_nl_diff"] = breadth["breadth_nh20"] - breadth["breadth_nl20"]
-    breadth["breadth_rsi_lt30"] = (pd.DataFrame(rsi_lt30_cols).mean(axis=1, skipna=True) * 100.0).to_numpy()
-    breadth["breadth_rsi_gt70"] = (pd.DataFrame(rsi_gt70_cols).mean(axis=1, skipna=True) * 100.0).to_numpy()
     breadth["breadth_ma20_chg5"] = breadth["breadth_ma20"] - breadth["breadth_ma20"].shift(5)
 
     # 合併加權指數因果技術特徵

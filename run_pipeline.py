@@ -72,10 +72,12 @@ def main() -> int:
             use_cache=args.use_cache,
         )
 
-    last_b = breadth_df.iloc[-1]
+    last_row = breadth_df.iloc[-1]
+    valid_b = breadth_df[breadth_df["breadth_ma20"].notna()]
+    last_b = valid_b.iloc[-1] if len(valid_b) else last_row
     latest_breadth = {
-        "date": str(last_b["date"]),
-        "taiex_close": round(float(last_b["taiex_close"]), 2) if np.isfinite(last_b["taiex_close"]) else 0.0,
+        "date": str(last_row["date"]),
+        "taiex_close": round(float(last_row["taiex_close"]), 2) if np.isfinite(last_row["taiex_close"]) else 0.0,
         "breadth_ma20": round(float(last_b["breadth_ma20"]), 1) if np.isfinite(last_b["breadth_ma20"]) else 0.0,
         "breadth_ma60": round(float(last_b["breadth_ma60"]), 1) if np.isfinite(last_b["breadth_ma60"]) else 0.0,
         "breadth_nh20": round(float(last_b["breadth_nh20"]), 1) if np.isfinite(last_b["breadth_nh20"]) else 0.0,

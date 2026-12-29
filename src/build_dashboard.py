@@ -759,6 +759,7 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
   [role="tablist"] {
     display: flex;
     overflow-x: auto;
+    overflow-y: hidden;
     gap: 0.25rem;
     scrollbar-width: thin;
   }
@@ -787,7 +788,7 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
   [role="tab"][aria-selected="true"]::after {
     content: "";
     position: absolute;
-    inset: auto 0.4rem -1px;
+    inset: auto 0.4rem 0;
     border-block-end: 2.5px solid var(--accent);
     border-radius: 2px 2px 0 0;
   }
@@ -870,7 +871,7 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   .search-wrap input[type="search"] {
     padding-inline-start: 2rem;
-    width: 225px;
+    width: 248px;
   }
 
   select, input[type="text"], input[type="search"], input[type="number"] {
@@ -1294,9 +1295,9 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
     text-align: end;
   }
 
-  table.data-table th:has(> button) { padding: 0; }
+  table.data-table thead th:has(> button) { padding: 0; }
 
-  table.data-table th > button {
+  table.data-table thead th > button {
     width: 100%;
     min-block-size: 2.15rem;
     padding: 0.48rem 0.72rem;
@@ -1314,11 +1315,11 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
     transition: background-color var(--transition), color var(--transition);
   }
 
-  table.data-table th.num-col > button { justify-content: flex-end; }
-  table.data-table th > button:hover { background: var(--surface-hover); color: var(--text); }
-  table.data-table th[aria-sort] > button { color: var(--accent); }
-  table.data-table th[aria-sort="ascending"] > button::after { content: " ▲"; color: var(--accent); font-size: 0.68rem; }
-  table.data-table th[aria-sort="descending"] > button::after { content: " ▼"; color: var(--accent); font-size: 0.68rem; }
+  table.data-table thead th.num-col > button { justify-content: flex-end; }
+  table.data-table thead th > button:hover { background: var(--surface-hover); color: var(--text); }
+  table.data-table thead th[aria-sort] > button { color: var(--accent); }
+  table.data-table thead th[aria-sort="ascending"] > button::after { content: " ▲"; color: var(--accent); font-size: 0.68rem; }
+  table.data-table thead th[aria-sort="descending"] > button::after { content: " ▼"; color: var(--accent); font-size: 0.68rem; }
 
   table.data-table tbody tr {
     transition: background-color 100ms ease;
@@ -1538,7 +1539,7 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
                   <circle cx="11" cy="11" r="8"></circle>
                   <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <input type="search" id="symbol-filter" placeholder="搜尋代碼或股名（如 2330、華城）" aria-label="搜尋全部上市櫃個股代碼或名稱">
+                <input type="search" id="symbol-filter" placeholder="搜尋代碼或股名（如 2330）" aria-label="搜尋全部上市櫃個股代碼或名稱">
               </span>
               <label for="symbol-select" class="sr-only">標的選單</label>
               <select id="symbol-select" style="min-width:195px" aria-label="選擇分析標的"></select>
@@ -2246,7 +2247,7 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     const { start, end } = getVisibleSlice(sym);
     const visibleCount = end - start + 1;
-    const padL = 18, padR = 72, padT = 18, padB = 26;
+    const padL = 34, padR = 72, padT = 18, padB = 26;
 
     const mainCanvas = document.getElementById("main-chart-canvas");
     const subCanvas = document.getElementById("sub-chart-canvas");
