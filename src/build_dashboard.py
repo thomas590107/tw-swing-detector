@@ -374,215 +374,1105 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<script>
+(() => {
+  try {
+    const saved = localStorage.getItem("color-scheme");
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (saved === "light" || saved === "dark") {
+      if (meta) meta.content = saved;
+      document.documentElement.setAttribute("data-theme", saved);
+    } else if (meta) {
+      meta.content = "light dark";
+    }
+  } catch (_) {}
+})();
+</script>
 <meta name="description" content="台灣加權指數、櫃買指數與全部上市櫃普通股之波段相對高低點量化研究與互動式驗證儀表板">
-<title>台股波段高低點量化研究與實證儀表板（全上市櫃版）</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%230f4c81%22/><path d=%22M6 22l7-8 5 5 8-10%22 stroke=%22%23fff%22 stroke-width=%223%22 fill=%22none%22/></svg>">
+<title>台股波段高低點量化研究｜全上市櫃實證儀表板</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%230b57a4%22/><path d=%22M6 21l6-7 5 4 9-10%22 stroke=%22%23fff%22 stroke-width=%222.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/></svg>">
 <style>
   :root {
     color-scheme: light dark;
-    --bg: #f4f6f9;
+    --bg: #f6f7f9;
     --surface: #ffffff;
-    --surface-2: #edf1f6;
+    --surface-2: #eef2f6;
+    --surface-subtle: #f8fafc;
+    --surface-hover: #e6ecf4;
     --border: #d5dce6;
-    --text: #16202e;
-    --muted: #526277;
-    --accent: #0f4c81;
-    --accent-soft: #e6f0fa;
-    --tw-up: #c62828;
-    --tw-up-soft: #fdeaea;
-    --tw-dn: #166534;
-    --tw-dn-soft: #e7f6ec;
+    --border-strong: #8a9bb2;
+    --text: #0f172a;
+    --text-secondary: #334155;
+    --muted: #475569;
+    --accent: #0b57a4;
+    --accent-hover: #084482;
+    --accent-fg: #ffffff;
+    --accent-soft: #e8f1fb;
+    --accent-border: #93c5fd;
+    --tw-up: #be123c;
+    --tw-up-soft: #fff1f2;
+    --tw-up-border: #fda4af;
+    --tw-dn: #047857;
+    --tw-dn-soft: #ecfdf5;
+    --tw-dn-border: #6ee7b7;
     --gt-low: #b45309;
     --gt-high: #1d4ed8;
-    --shadow: 0 2px 10px rgba(15, 28, 46, 0.06);
+    --chart-grid: #e2e8f0;
+    --chart-axis: #475569;
+    --chart-crosshair: #64748b;
+    --ma5: #d97706;
+    --ma20: #0b57a4;
+    --ma60: #64748b;
+    --radius-sm: 6px;
     --radius: 10px;
-    --font-ui: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
-    --font-num: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --font-ui: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-num: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --transition: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  :root:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
   }
 
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #0f141c;
-    --surface: #171f2b;
-    --surface-2: #202a3a;
-    --border: #2e3b4e;
-    --text: #e6edf5;
-    --muted: #98a6b8;
-    --accent: #5fa8eb;
-    --accent-soft: #1a2d42;
-    --tw-up: #ef5350;
-    --tw-up-soft: #3a1d22;
+    --bg: #0b111a;
+    --surface: #111824;
+    --surface-2: #172131;
+    --surface-subtle: #141d2b;
+    --surface-hover: #1f2c40;
+    --border: #253347;
+    --border-strong: #536884;
+    --text: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --muted: #94a3b8;
+    --accent: #60a5fa;
+    --accent-hover: #93c5fd;
+    --accent-fg: #081220;
+    --accent-soft: #152842;
+    --accent-border: #2b4c77;
+    --tw-up: #fb7185;
+    --tw-up-soft: #2b141e;
+    --tw-up-border: #881337;
     --tw-dn: #34d399;
-    --tw-dn-soft: #143226;
-    --gt-low: #f59e0b;
+    --tw-dn-soft: #0d2a22;
+    --tw-dn-border: #065f46;
+    --gt-low: #fbbf24;
     --gt-high: #60a5fa;
-    --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    --chart-grid: #1e2a3b;
+    --chart-axis: #94a3b8;
+    --chart-crosshair: #94a3b8;
+    --ma5: #f59e0b;
+    --ma20: #60a5fa;
+    --ma60: #94a3b8;
   }
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0f141c;
-      --surface: #171f2b;
-      --surface-2: #202a3a;
-      --border: #2e3b4e;
-      --text: #e6edf5;
-      --muted: #98a6b8;
-      --accent: #5fa8eb;
-      --accent-soft: #1a2d42;
-      --tw-up: #ef5350;
-      --tw-up-soft: #3a1d22;
+      --bg: #0b111a;
+      --surface: #111824;
+      --surface-2: #172131;
+      --surface-subtle: #141d2b;
+      --surface-hover: #1f2c40;
+      --border: #253347;
+      --border-strong: #536884;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-hover: #93c5fd;
+      --accent-fg: #081220;
+      --accent-soft: #152842;
+      --accent-border: #2b4c77;
+      --tw-up: #fb7185;
+      --tw-up-soft: #2b141e;
+      --tw-up-border: #881337;
       --tw-dn: #34d399;
-      --tw-dn-soft: #143226;
-      --gt-low: #f59e0b;
+      --tw-dn-soft: #0d2a22;
+      --tw-dn-border: #065f46;
+      --gt-low: #fbbf24;
       --gt-high: #60a5fa;
-      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --chart-grid: #1e2a3b;
+      --chart-axis: #94a3b8;
+      --chart-crosshair: #94a3b8;
+      --ma5: #f59e0b;
+      --ma20: #60a5fa;
+      --ma60: #94a3b8;
     }
   }
 
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font-ui); font-size: 14px; line-height: 1.5; accent-color: var(--accent); }
-  body { min-height: 100vh; display: flex; flex-direction: column; }
+  *, *::before, *::after { box-sizing: border-box; }
 
-  .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-  header.site-header {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 0.9rem 1.25rem;
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    box-shadow: var(--shadow);
+  html {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 100%;
+    line-height: 1.5;
+    accent-color: var(--accent);
+    caret-color: var(--accent);
+    scrollbar-color: var(--border-strong) transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
-  .header-inner { max-width: 1440px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
-  .brand h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.01em; font-weight: 700; }
-  .brand-sub { color: var(--muted); font-size: 0.82rem; margin-top: 0.15rem; }
-  .header-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
-  .dev-badge { font-size: 0.82rem; padding: 0.28rem 0.65rem; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-weight: 600; }
-  button.btn {
-    font-family: inherit; font-size: 0.85rem; padding: 0.38rem 0.78rem; border-radius: 6px;
-    border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease;
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    font-size: 0.875rem;
+    background: var(--bg);
+    color: var(--text);
   }
-  button.btn:hover { background: var(--surface-2); border-color: var(--accent); }
-  button.btn:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  button.btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
-  :root[data-theme="dark"] button.btn.active { color: #0f141c; font-weight: 700; }
 
-  main.container { max-width: 1440px; width: 100%; margin: 0 auto; padding: 1rem 1.25rem 2rem; flex: 1; }
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
 
-  .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
-  .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.78rem 0.95rem; box-shadow: var(--shadow); }
-  .kpi-label { font-size: 0.78rem; color: var(--muted); }
-  .kpi-val { font-size: 1.32rem; font-weight: 700; margin-top: 0.2rem; }
-  .kpi-sub { font-size: 0.76rem; color: var(--muted); margin-top: 0.15rem; }
+  .num {
+    font-family: var(--font-num);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
   .text-up { color: var(--tw-up); }
   .text-dn { color: var(--tw-dn); }
   .text-accent { color: var(--accent); }
 
-  .tablist-wrap { border-bottom: 1px solid var(--border); margin-bottom: 1rem; background: var(--surface); border-radius: var(--radius) var(--radius) 0 0; padding: 0 0.5rem; }
-  [role="tablist"] { display: flex; overflow-x: auto; gap: 0.25rem; scrollbar-width: thin; }
+  /* Focus states */
+  :is(button, a, select, input, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Header */
+  header.site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .header-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0.7rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: var(--accent);
+    color: var(--accent-fg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .brand-copy { min-width: 0; }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  .brand-sub {
+    color: var(--muted);
+    font-size: 0.775rem;
+    line-height: 1.35;
+    margin-top: 0.1rem;
+    overflow-wrap: break-word;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+  }
+
+  .dev-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.775rem;
+    font-weight: 600;
+    padding: 0.3rem 0.65rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+
+  /* Buttons & Inputs */
+  button.btn, label.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.38rem;
+    font-family: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    min-block-size: 2rem;
+    padding: 0.35rem 0.72rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+  }
+
+  button.btn:hover, label.btn:hover {
+    background: var(--surface-2);
+    border-color: var(--accent);
+  }
+
+  button.btn:active, label.btn:active {
+    background: var(--surface-hover);
+  }
+
+  button.btn.btn-subtle, label.btn.btn-subtle {
+    background: var(--surface-2);
+    border-color: var(--border);
+  }
+
+  button.btn.btn-subtle:hover, label.btn.btn-subtle:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+  }
+
+  /* Theme icon visibility (CSS-driven so it matches OS before/without JS) */
+  .theme-icon-sun { display: none; }
+  .theme-icon-moon { display: inline-flex; }
+  :root[data-theme="dark"] .theme-icon-sun { display: inline-flex; }
+  :root[data-theme="dark"] .theme-icon-moon { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-icon-sun { display: inline-flex; }
+    :root:not([data-theme="light"]) .theme-icon-moon { display: none; }
+  }
+
+  /* Main Container */
+  main.container {
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 1rem 1.25rem 2.25rem;
+    flex: 1;
+  }
+
+  /* Unified Hairline Metric Strip (replaces 5 floating cards) */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+
+  .kpi-cell {
+    padding: 0.78rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    border-inline-end: 1px solid var(--border);
+    min-width: 0;
+  }
+
+  .kpi-cell:last-child { border-inline-end: 0; }
+
+  .kpi-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.01em;
+  }
+
+  .kpi-val {
+    font-size: 1.22rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .kpi-sub {
+    font-size: 0.74rem;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+
+  /* Workspace Shell + Tabs */
+  .workspace-shell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .tablist-wrap {
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-subtle);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 0 0.75rem;
+  }
+
+  [role="tablist"] {
+    display: flex;
+    overflow-x: auto;
+    gap: 0.25rem;
+    scrollbar-width: thin;
+  }
+
   [role="tab"] {
-    position: relative; flex: none; background: transparent; border: 0; font-family: inherit;
-    font-size: 0.92rem; font-weight: 600; color: var(--muted); padding: 0.78rem 1rem; cursor: pointer; white-space: nowrap;
+    position: relative;
+    flex: none;
+    background: transparent;
+    border: 0;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 0.78rem 0.95rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color var(--transition);
   }
+
   [role="tab"]:hover { color: var(--text); }
-  [role="tab"][aria-selected="true"] { color: var(--accent); }
-  [role="tab"][aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 0; border-block-end: 3px solid var(--accent); }
 
-  .panel-body { background: var(--surface); border: 1px solid var(--border); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); padding: 1rem; box-shadow: var(--shadow); }
-  .alert-banner { background: var(--tw-up-soft); border: 1px solid var(--tw-up); color: var(--text); padding: 0.65rem 0.9rem; border-radius: 6px; margin-bottom: 0.85rem; font-size: 0.88rem; }
-  .info-banner { background: var(--accent-soft); border: 1px solid var(--accent); color: var(--text); padding: 0.6rem 0.9rem; border-radius: 6px; margin-bottom: 0.85rem; font-size: 0.85rem; }
+  [role="tab"][aria-selected="true"] {
+    color: var(--accent);
+  }
 
-  .controls-grid { display: flex; flex-wrap: wrap; gap: 0.65rem 1rem; align-items: center; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); margin-bottom: 0.75rem; }
-  .control-group { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
-  .control-group label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+  [role="tab"][aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0.4rem -1px;
+    border-block-end: 2.5px solid var(--accent);
+    border-radius: 2px 2px 0 0;
+  }
+
+  .panel-body {
+    padding: 1rem 1.1rem 1.15rem;
+  }
+
+  /* Alerts & Info Banners */
+  .alert-banner, .info-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-sm);
+    margin-bottom: 0.85rem;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .alert-banner[hidden] { display: none; }
+
+  .alert-banner {
+    background: var(--tw-up-soft);
+    border: 1px solid var(--tw-up-border);
+    color: var(--text);
+  }
+
+  .info-banner {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--text);
+  }
+
+  /* Controls & Forms */
+  .controls-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 0.9rem;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0.7rem;
+  }
+
+  .control-cluster {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  .control-group label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .search-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    inset-inline-start: 0.6rem;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .search-wrap input[type="search"] {
+    padding-inline-start: 2rem;
+    width: 225px;
+  }
+
   select, input[type="text"], input[type="search"], input[type="number"] {
-    font-family: inherit; font-size: 0.86rem; padding: 0.35rem 0.55rem;
-    border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text);
+    font-family: inherit;
+    font-size: 0.84rem;
+    min-block-size: 2rem;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color var(--transition), background-color var(--transition);
   }
-  input[type="file"] { font-size: 0.8rem; max-width: 205px; color: var(--text); }
-  .match-pill { font-size: 0.76rem; color: var(--muted); }
 
-  .layer-toggles { display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.84rem; align-items: center; margin-bottom: 0.55rem; }
-  .layer-toggles label { display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; user-select: none; }
-  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+  select:hover, input[type="search"]:hover {
+    border-color: var(--accent);
+  }
 
+  .match-pill {
+    font-size: 0.75rem;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.16rem 0.55rem;
+  }
+
+  /* Segmented Timeframe Group */
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .segmented button.tf-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    min-block-size: 1.72rem;
+    padding: 0.22rem 0.62rem;
+    border-radius: 4px;
+  }
+
+  .segmented button.tf-btn:hover {
+    color: var(--text);
+    background: var(--surface-hover);
+    border-color: transparent;
+  }
+
+  .segmented button.tf-btn.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: transparent;
+  }
+
+  /* Chart Layer Bar */
+  .layer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem 1rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .layer-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.9rem;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    align-items: center;
+  }
+
+  .layer-toggles label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+    user-select: none;
+    padding: 0.15rem 0.2rem;
+    border-radius: 4px;
+  }
+
+  .layer-toggles label:hover { color: var(--text); }
+
+  .legend-svg { flex: none; display: inline-block; vertical-align: middle; }
+
+  /* Telemetry Readout Bar */
   .readout-bar {
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
-    padding: 0.42rem 0.75rem; font-size: 0.81rem; display: flex; flex-wrap: wrap;
-    gap: 0.5rem 1.05rem; margin-bottom: 0.5rem; min-height: 2rem; align-items: center;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-bottom: 0;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    padding: 0.48rem 0.78rem;
+    font-size: 0.79rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem 0.95rem;
+    min-block-size: 2.25rem;
+    align-items: center;
+    color: var(--text-secondary);
   }
 
-  .canvas-box { position: relative; width: 100%; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--surface); touch-action: none; }
+  .ro-item { display: inline-flex; align-items: baseline; gap: 0.3rem; }
+  .ro-k { color: var(--muted); font-size: 0.74rem; }
+  .ro-v { color: var(--text); font-weight: 600; }
+  .ro-tag {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.08rem 0.42rem;
+    border-radius: 4px;
+  }
+  .ro-tag-low { background: var(--tw-up-soft); color: var(--tw-up); border: 1px solid var(--tw-up-border); }
+  .ro-tag-high { background: var(--tw-dn-soft); color: var(--tw-dn); border: 1px solid var(--tw-dn-border); }
+  .ro-tag-gt { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+  .ro-tag-muted { background: var(--surface-2); color: var(--text-secondary); border: 1px solid var(--border); }
+
+  /* Unified Chart Frame */
+  .chart-frame {
+    border: 1px solid var(--border);
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .canvas-box {
+    position: relative;
+    width: 100%;
+    background: var(--surface);
+    touch-action: none;
+  }
+
+  .canvas-box + .canvas-box {
+    border-top: 1px solid var(--border);
+  }
+
   canvas { display: block; width: 100%; }
 
-  .sandbox-panel { margin-top: 0.9rem; padding: 0.85rem 1rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; }
-  .sandbox-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.65rem; }
-  .sandbox-head h3 { margin: 0; font-size: 0.95rem; }
-  .sliders-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem 1rem; }
-  .slider-item { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.82rem; }
-  .slider-item input[type="range"] { width: 100%; }
-  .sandbox-stats { margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 0.75rem 1.4rem; font-size: 0.85rem; }
+  /* Integrated Sandbox Drawer (hairline-separated, no nested box) */
+  .sandbox-panel {
+    margin-top: 1rem;
+    padding-top: 0.95rem;
+    border-top: 1px solid var(--border);
+  }
 
-  .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 0.85rem; margin-bottom: 1.2rem; }
-  .setup-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.95rem 1.05rem; display: flex; flex-direction: column; gap: 0.45rem; }
-  .setup-card.low-card { border-top: 4px solid var(--tw-up); }
-  .setup-card.high-card { border-top: 4px solid var(--tw-dn); }
-  .setup-title-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-  .setup-badge { font-size: 0.75rem; font-weight: 700; padding: 0.16rem 0.5rem; border-radius: 4px; }
-  .badge-low { background: var(--tw-up-soft); color: var(--tw-up); }
-  .badge-high { background: var(--tw-dn-soft); color: var(--tw-dn); }
-  .setup-formula { background: var(--surface-2); border-radius: 6px; padding: 0.45rem 0.6rem; font-size: 0.8rem; color: var(--text); }
-  .setup-metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-top: 0.25rem; }
-  .mini-stat { background: var(--surface-2); border-radius: 5px; padding: 0.35rem 0.45rem; text-align: center; }
-  .mini-stat .k { font-size: 0.72rem; color: var(--muted); }
-  .mini-stat .v { font-size: 0.92rem; font-weight: 700; }
+  .sandbox-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
 
-  .charts-2col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; margin-bottom: 1.2rem; }
-  .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.85rem; }
-  .chart-card h3 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+  .sandbox-head h3 {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text);
+  }
 
-  .table-wrapper { overflow: auto; max-inline-size: 100%; max-block-size: min(560px, 76vh); border: 1px solid var(--border); border-radius: 8px; container-type: inline-size; }
-  table.data-table { width: 100%; min-inline-size: 680px; border-collapse: separate; border-spacing: 0; font-size: 0.84rem; }
-  table.data-table caption { text-align: left; padding: 0.6rem 0.75rem; font-weight: 700; background: var(--surface-2); border-bottom: 1px solid var(--border); color: var(--text); }
-  table.data-table thead { position: sticky; inset-block-start: 0; z-index: 2; background: var(--surface-2); }
-  table.data-table th, table.data-table td { padding: 0.5rem 0.65rem; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
-  table.data-table th.num-col, table.data-table td.num-col { text-align: right; }
+  .sandbox-head-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 400;
+    margin-inline-start: 0.4rem;
+  }
+
+  .sliders-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 0.75rem 1.25rem;
+  }
+
+  .slider-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  .slider-item label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .slider-val {
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .slider-item input[type="range"] { width: 100%; margin: 0; }
+
+  .sandbox-stats {
+    margin-top: 0.8rem;
+    padding: 0.62rem 0.85rem;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 1.35rem;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    align-items: center;
+  }
+
+  /* Section Headings in Tab 2 */
+  .section-title {
+    margin: 1.35rem 0 0.65rem;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .section-title:first-of-type { margin-top: 0.3rem; }
+
+  /* Setup Cards (clean hairline border, NO one-sided thick accent bars, NO nested boxes) */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 0.9rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .setup-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .setup-card-head {
+    padding: 0.78rem 0.95rem 0.68rem;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .setup-card-head h3 {
+    margin: 0;
+    font-size: 0.93rem;
+    font-weight: 700;
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  .setup-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.16rem 0.52rem;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .badge-low {
+    background: var(--tw-up-soft);
+    color: var(--tw-up);
+    border: 1px solid var(--tw-up-border);
+  }
+
+  .badge-high {
+    background: var(--tw-dn-soft);
+    color: var(--tw-dn);
+    border: 1px solid var(--tw-dn-border);
+  }
+
+  .setup-card-body {
+    padding: 0.78rem 0.95rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    flex: 1;
+  }
+
+  .setup-summary {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .setup-formula {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.45rem 0.65rem;
+    font-size: 0.775rem;
+    color: var(--text);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  /* Hairline-ruled 3x2 metric matrix inside setup card */
+  .setup-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--border);
+    margin-top: auto;
+  }
+
+  .mini-stat {
+    padding: 0.52rem 0.6rem;
+    border-inline-end: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mini-stat:nth-child(3n) { border-inline-end: 0; }
+  .mini-stat:nth-last-child(-n+3) { border-bottom: 0; }
+
+  .mini-stat .k {
+    font-size: 0.71rem;
+    color: var(--muted);
+    line-height: 1.25;
+  }
+
+  .mini-stat .v {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 0.14rem;
+  }
+
+  /* Distribution Charts */
+  .charts-2col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 0.9rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.8rem 0.9rem;
+  }
+
+  .chart-card h3 {
+    margin: 0 0 0.55rem;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  /* Tables */
+  .table-wrapper {
+    overflow: auto;
+    max-inline-size: 100%;
+    max-block-size: min(560px, 74vh);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    container-type: inline-size;
+    background: var(--surface);
+  }
+
+  table.data-table {
+    width: 100%;
+    min-inline-size: 680px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.82rem;
+  }
+
+  table.data-table caption {
+    text-align: start;
+    padding: 0.62rem 0.8rem;
+    font-weight: 700;
+    font-size: 0.83rem;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  table.data-table thead {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: var(--surface-2);
+  }
+
+  table.data-table th, table.data-table td {
+    padding: 0.52rem 0.72rem;
+    border-bottom: 1px solid var(--border);
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  table.data-table thead th {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-wrap: balance;
+  }
+
+  table.data-table th.num-col, table.data-table td.num-col {
+    text-align: end;
+  }
+
   table.data-table th:has(> button) { padding: 0; }
+
   table.data-table th > button {
-    width: 100%; min-height: 32px; padding: 0.5rem 0.65rem; background: transparent; border: 0;
-    font-family: inherit; font-size: 0.82rem; font-weight: 700; color: var(--text); cursor: pointer;
-    display: flex; align-items: center; gap: 0.25rem; text-align: left;
+    width: 100%;
+    min-block-size: 2.15rem;
+    padding: 0.48rem 0.72rem;
+    background: transparent;
+    border: 0;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    text-align: start;
+    transition: background-color var(--transition), color var(--transition);
   }
+
   table.data-table th.num-col > button { justify-content: flex-end; }
-  table.data-table th > button:hover { background: var(--accent-soft); }
-  table.data-table th[aria-sort="ascending"] > button::after { content: " ▲"; color: var(--accent); font-size: 0.7rem; }
-  table.data-table th[aria-sort="descending"] > button::after { content: " ▼"; color: var(--accent); font-size: 0.7rem; }
-  table.data-table tbody tr:hover { background: var(--accent-soft); }
-  table.data-table tbody th { position: sticky; inset-inline-start: 0; background: var(--surface); z-index: 1; font-weight: 600; }
-  table.data-table tbody tr:hover th { background: var(--accent-soft); }
-  .stock-link { background: none; border: 0; padding: 0; color: var(--accent); font-family: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; }
+  table.data-table th > button:hover { background: var(--surface-hover); color: var(--text); }
+  table.data-table th[aria-sort] > button { color: var(--accent); }
+  table.data-table th[aria-sort="ascending"] > button::after { content: " ▲"; color: var(--accent); font-size: 0.68rem; }
+  table.data-table th[aria-sort="descending"] > button::after { content: " ▼"; color: var(--accent); font-size: 0.68rem; }
 
-  .breadth-gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
-  .gauge-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 0.85rem; }
-  .gauge-card progress { width: 100%; height: 10px; margin-top: 0.35rem; }
-
-  footer.site-footer { border-top: 1px solid var(--border); background: var(--surface); padding: 0.85rem 1.25rem; font-size: 0.8rem; color: var(--muted); text-align: center; }
-
-  @supports not (accent-color: #0f4c81) {
-    input[type="checkbox"] { width: 16px; height: 16px; }
-    progress { -webkit-appearance: none; appearance: none; background: var(--border); border-radius: 5px; }
-    progress::-webkit-progress-bar { background: var(--border); border-radius: 5px; }
-    progress::-webkit-progress-value { background: var(--accent); border-radius: 5px; }
-    progress::-moz-progress-bar { background: var(--accent); border-radius: 5px; }
+  table.data-table tbody tr {
+    transition: background-color 100ms ease;
   }
 
-  @media (max-width: 640px) {
-    main.container { padding: 0.7rem 0.65rem 1.5rem; }
-    .panel-body { padding: 0.7rem; }
-    .setup-metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  table.data-table tbody tr:nth-child(even) {
+    background: var(--surface-subtle);
+  }
+
+  table.data-table tbody tr:hover {
+    background: var(--accent-soft);
+  }
+
+  table.data-table tbody th {
+    position: sticky;
+    inset-inline-start: 0;
+    background: inherit;
+    z-index: 1;
+    font-weight: 600;
+  }
+
+  table.data-table tbody tr:nth-child(odd) th { background: var(--surface); }
+  table.data-table tbody tr:nth-child(even) th { background: var(--surface-subtle); }
+  table.data-table tbody tr:hover th { background: var(--accent-soft); }
+
+  .stock-link {
+    display: inline-flex;
+    align-items: center;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: 4px;
+    padding: 0.12rem 0.48rem;
+    color: var(--accent);
+    font-family: var(--font-num);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+  }
+
+  .stock-link:hover {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+
+  /* Breadth Gauges Strip (Tab 4) */
+  .breadth-gauges {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    margin-bottom: 0.9rem;
+    overflow: hidden;
+  }
+
+  .gauge-card {
+    padding: 0.72rem 0.9rem;
+    border-inline-end: 1px solid var(--border);
+  }
+
+  .gauge-card:last-child { border-inline-end: 0; }
+
+  .gauge-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+
+  .gauge-head strong {
+    font-size: 0.94rem;
+    color: var(--text);
+  }
+
+  .gauge-track {
+    width: 100%;
+    height: 6px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 0.45rem;
+  }
+
+  .gauge-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+
+  .gauge-fill.up { background: var(--tw-up); }
+  .gauge-fill.dn { background: var(--tw-dn); }
+
+  /* Footer */
+  footer.site-footer {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 0.85rem 1.25rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.55;
+  }
+
+  footer.site-footer strong { color: var(--text-secondary); }
+
+  /* Forced Colors Mode (Windows High Contrast) */
+  @media (forced-colors: active) {
+    .kpi-strip, .workspace-shell, .setup-card, .chart-card, .chart-frame,
+    .table-wrapper, .segmented, .stock-link, .setup-badge, .ro-tag {
+      border-color: CanvasText;
+    }
+    [role="tab"][aria-selected="true"]::after {
+      border-block-end-color: Highlight;
+    }
+    .segmented button.tf-btn.active {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  /* Responsive Breakpoints */
+  @media (max-width: 1120px) {
+    .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kpi-cell { border-bottom: 1px solid var(--border); }
+    .kpi-cell:nth-child(3n) { border-inline-end: 0; }
+    .kpi-cell:nth-last-child(-n+2) { border-bottom: 0; }
+    .breadth-gauges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gauge-card:nth-child(2n) { border-inline-end: 0; }
+    .gauge-card:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
+  }
+
+  @media (max-width: 680px) {
+    .header-inner { padding: 0.65rem 0.85rem; }
+    main.container { padding: 0.75rem 0.65rem 1.5rem; }
+    .panel-body { padding: 0.75rem; }
+    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi-cell:nth-child(3n) { border-inline-end: 1px solid var(--border); }
+    .kpi-cell:nth-child(2n) { border-inline-end: 0; }
+    .kpi-cell:last-child { grid-column: 1 / -1; border-inline-end: 0; border-bottom: 0; }
+    .search-wrap input[type="search"] { width: 100%; min-width: 180px; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .setup-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mini-stat:nth-child(3n) { border-inline-end: 1px solid var(--border); }
+    .mini-stat:nth-child(2n) { border-inline-end: 0; }
+    .mini-stat:nth-last-child(-n+3) { border-bottom: 1px solid var(--border); }
+    .mini-stat:nth-last-child(-n+2) { border-bottom: 0; }
+    .breadth-gauges { grid-template-columns: 1fr; }
+    .gauge-card { border-inline-end: 0; border-bottom: 1px solid var(--border); }
+    .gauge-card:last-child { border-bottom: 0; }
   }
 </style>
 </head>
@@ -590,12 +1480,33 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
 <header class="site-header">
   <div class="header-inner">
     <div class="brand">
-      <h1>台灣股市波段高低點量化研究與實證儀表板</h1>
-      <div class="brand-sub" id="meta-subtitle">載入研究摘要中...</div>
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 17 9 11 13 15 21 7"></polyline>
+          <polyline points="16 7 21 7 21 12"></polyline>
+        </svg>
+      </div>
+      <div class="brand-copy">
+        <h1>台股波段高低點量化研究與實證儀表板</h1>
+        <div class="brand-sub" id="meta-subtitle">載入研究摘要中...</div>
+      </div>
     </div>
     <div class="header-actions">
       <span class="dev-badge">開發者：Thomas</span>
-      <button type="button" class="btn" id="theme-toggle-btn" aria-label="切換深淺色主題">切換主題</button>
+      <button type="button" class="btn btn-subtle" id="theme-toggle-btn" aria-label="切換深淺色主題">
+        <span class="theme-icon-sun" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </span>
+        <span class="theme-icon-moon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </span>
+        <span id="theme-toggle-label">切換主題</span>
+      </button>
     </div>
   </div>
 </header>
@@ -603,258 +1514,322 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
 <main class="container">
   <section class="kpi-strip" aria-label="核心實證指標摘要" id="kpi-strip"></section>
 
-  <div class="tablist-wrap">
-    <div role="tablist" aria-label="分析功能分頁" id="main-tablist">
-      <button type="button" role="tab" id="tab-chart" aria-selected="true">K 線與大盤寬度實證</button>
-      <button type="button" role="tab" id="tab-setups" aria-selected="false">實戰條件卡與精準度驗證</button>
-      <button type="button" role="tab" id="tab-features" aria-selected="false">反向特徵探勘排行榜</button>
-      <button type="button" role="tab" id="tab-scanner" aria-selected="false">全市場最新訊號掃描</button>
+  <div class="workspace-shell">
+    <div class="tablist-wrap">
+      <div role="tablist" aria-label="分析功能分頁" id="main-tablist">
+        <button type="button" role="tab" id="tab-chart" aria-selected="true">K 線與大盤寬度實證</button>
+        <button type="button" role="tab" id="tab-setups" aria-selected="false">實戰條件卡與精準度驗證</button>
+        <button type="button" role="tab" id="tab-features" aria-selected="false">反向特徵探勘排行榜</button>
+        <button type="button" role="tab" id="tab-scanner" aria-selected="false">全市場最新訊號掃描</button>
+      </div>
     </div>
+
+    <!-- Tab 1: Chart -->
+    <section role="tabpanel" id="panel-chart" aria-labelledby="tab-chart">
+      <div class="panel-body">
+        <div id="alert-box" class="alert-banner" role="alert" hidden></div>
+
+        <div class="controls-grid">
+          <div class="control-cluster">
+            <div class="control-group">
+              <label for="symbol-filter" class="sr-only">全市場搜尋</label>
+              <span class="search-wrap">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="search" id="symbol-filter" placeholder="搜尋代碼或股名（如 2330、華城）" aria-label="搜尋全部上市櫃個股代碼或名稱">
+              </span>
+              <label for="symbol-select" class="sr-only">標的選單</label>
+              <select id="symbol-select" style="min-width:195px" aria-label="選擇分析標的"></select>
+              <span id="catalog-match-count" class="match-pill num"></span>
+            </div>
+          </div>
+
+          <div class="control-cluster">
+            <div class="segmented" role="group" aria-label="時間區間快捷鍵">
+              <button type="button" class="btn tf-btn" data-bars="130">6月</button>
+              <button type="button" class="btn tf-btn" data-bars="250">1年</button>
+              <button type="button" class="btn tf-btn active" data-bars="740">3年</button>
+              <button type="button" class="btn tf-btn" data-bars="1250">5年</button>
+              <button type="button" class="btn tf-btn" data-bars="0">全部</button>
+            </div>
+
+            <label for="csv-upload" class="btn btn-subtle" title="匯入任意台股日線 CSV（需含 Date, Open, High, Low, Close）">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span>匯入 CSV</span>
+            </label>
+            <input type="file" id="csv-upload" class="sr-only" accept=".csv,text/csv">
+          </div>
+        </div>
+
+        <div class="layer-bar">
+          <div class="layer-toggles">
+            <label>
+              <input type="checkbox" id="chk-ma" checked>
+              <svg class="legend-svg" width="16" height="10" viewBox="0 0 16 10" aria-hidden="true">
+                <line x1="0" y1="2" x2="16" y2="2" stroke="var(--ma5)" stroke-width="2"/>
+                <line x1="0" y1="5" x2="16" y2="5" stroke="var(--ma20)" stroke-width="2"/>
+                <line x1="0" y1="8" x2="16" y2="8" stroke="var(--ma60)" stroke-width="2"/>
+              </svg>
+              <span>均線 (5/20/60)</span>
+            </label>
+            <label>
+              <input type="checkbox" id="chk-gt" checked>
+              <svg class="legend-svg" width="22" height="11" viewBox="0 0 22 11" aria-hidden="true">
+                <polygon points="5.5,1 10,5.5 5.5,10 1,5.5" fill="var(--gt-low)"/>
+                <polygon points="16.5,1 21,5.5 16.5,10 12,5.5" fill="var(--gt-high)"/>
+              </svg>
+              <span>事後真實高低點</span>
+            </label>
+            <label>
+              <input type="checkbox" id="chk-low" checked>
+              <svg class="legend-svg" width="11" height="11" viewBox="0 0 11 11" aria-hidden="true">
+                <polygon points="5.5,1 10.5,10 0.5,10" fill="var(--tw-up)"/>
+              </svg>
+              <span>低點訊號 (L1–L3)</span>
+            </label>
+            <label>
+              <input type="checkbox" id="chk-high" checked>
+              <svg class="legend-svg" width="11" height="11" viewBox="0 0 11 11" aria-hidden="true">
+                <polygon points="5.5,10 10.5,1 0.5,1" fill="var(--tw-dn)"/>
+              </svg>
+              <span>高點訊號 (H1–H3)</span>
+            </label>
+            <label>
+              <input type="checkbox" id="chk-sandbox">
+              <span>套用沙盒參數重算</span>
+            </label>
+          </div>
+
+          <div class="control-group">
+            <label for="subpane-select">副圖指標：</label>
+            <select id="subpane-select">
+              <option value="breadth">180 檔大盤市場寬度 (%)</option>
+              <option value="osc">RSI(14) 與 KD(9,3)</option>
+              <option value="bias">20MA 乖離率 (%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="readout-bar num" id="crosshair-readout">將滑鼠移至圖表上可檢視當日未還原現貨價、均線、市場寬度與觸發條件；滾輪縮放、按住拖曳平移。</div>
+
+        <div class="chart-frame">
+          <div class="canvas-box">
+            <canvas id="main-chart-canvas" height="445" aria-label="未還原現貨 K 線與波段高低點對照圖"></canvas>
+          </div>
+          <div class="canvas-box">
+            <canvas id="sub-chart-canvas" height="175" aria-label="大盤市場寬度與動能副圖"></canvas>
+          </div>
+        </div>
+
+        <div class="sandbox-panel">
+          <div class="sandbox-head">
+            <h3>即時參數微調沙盒<span class="sandbox-head-sub">動態驗證當前標的之命中率、價差誤差 % 與確認延遲天數</span></h3>
+            <button type="button" class="btn btn-subtle" id="sandbox-reset-btn">重設預設門檻</button>
+          </div>
+          <div class="sliders-grid">
+            <div class="slider-item">
+              <label for="sld-b-panic"><span>大盤恐慌寬度 (20MA % ≤)</span><span class="slider-val num"><span id="val-b-panic">25</span>%</span></label>
+              <input type="range" id="sld-b-panic" min="10" max="45" step="1" value="25">
+            </div>
+            <div class="slider-item">
+              <label for="sld-b-hot"><span>大盤過熱寬度 (20MA % ≥)</span><span class="slider-val num"><span id="val-b-hot">75</span>%</span></label>
+              <input type="range" id="sld-b-hot" min="55" max="90" step="1" value="75">
+            </div>
+            <div class="slider-item">
+              <label for="sld-rsi-os"><span>超賣 RSI(14) 門檻 (≤)</span><span class="slider-val num" id="val-rsi-os">34</span></label>
+              <input type="range" id="sld-rsi-os" min="20" max="45" step="1" value="34">
+            </div>
+            <div class="slider-item">
+              <label for="sld-rsi-ob"><span>超買 RSI(14) 門檻 (≥)</span><span class="slider-val num" id="val-rsi-ob">68</span></label>
+              <input type="range" id="sld-rsi-ob" min="55" max="82" step="1" value="68">
+            </div>
+            <div class="slider-item">
+              <label for="sld-cooldown"><span>同方向訊號冷卻期</span><span class="slider-val num"><span id="val-cooldown">10</span> 日</span></label>
+              <input type="range" id="sld-cooldown" min="3" max="25" step="1" value="10">
+            </div>
+          </div>
+          <div class="sandbox-stats num" id="sandbox-stats"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Setups & Validation -->
+    <section role="tabpanel" id="panel-setups" aria-labelledby="tab-setups" hidden>
+      <div class="panel-body">
+        <div class="info-banner">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:2px" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <div>
+            所有門檻均<strong>嚴格僅於 180 檔核心流動性池 In-Sample（2017–2022）探勘校正</strong>，以下列示未曾回看之 <strong>Out-of-Sample（2023–2026）純轉折精準度</strong>，並將凍結後的定案規則同步套用至全市場上市櫃個股。
+          </div>
+        </div>
+
+        <h2 class="section-title">精簡實戰條件組合（3 組波段低點 ＋ 3 組波段高點）</h2>
+        <div class="cards-grid" id="setup-cards-grid"></div>
+
+        <h2 class="section-title">Out-of-Sample 價差誤差與確認延遲分布</h2>
+        <div class="controls-grid" style="margin-bottom:0.75rem;padding-bottom:0.65rem;">
+          <div class="control-group">
+            <label for="dist-setup-select">檢視組合：</label>
+            <select id="dist-setup-select">
+              <option value="L_ALL">全部低點聯集 (L_ALL)</option>
+              <option value="L1">L1 大盤恐慌共振低點</option>
+              <option value="L2">L2 動能底背離洗盤低點</option>
+              <option value="L3">L3 強勢量縮回測低點</option>
+              <option value="H_ALL">全部高點聯集 (H_ALL)</option>
+              <option value="H1">H1 大盤過熱／寬度背離高點</option>
+              <option value="H2">H2 動能頂背離滯漲高點</option>
+              <option value="H3">H3 極端正乖離反轉高點</option>
+            </select>
+          </div>
+        </div>
+        <div class="charts-2col">
+          <div class="chart-card">
+            <h3>命中訊號「價差誤差 (%)」分布（愈靠近 0 愈貼近真實極值）</h3>
+            <canvas id="hist-error-canvas" height="230" aria-label="價差誤差百分比分布直方圖"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3>命中訊號「確認延遲天數」分布（負值=左側預警／正值=右側確認）</h3>
+            <canvas id="hist-lag-canvas" height="230" aria-label="確認延遲天數分布直方圖"></canvas>
+          </div>
+        </div>
+
+        <h2 class="section-title">穩健性對照表（ATR vs 固定百分比／全樣本 vs 排除除息 ±3 日／個股 vs 大盤）</h2>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="robust-table-caption">
+          <table class="data-table" id="robust-table">
+            <caption id="robust-table-caption">Out-of-Sample (2023–2026) 與全期間大盤雙指數精準度對照</caption>
+            <thead>
+              <tr>
+                <th scope="col">組合</th>
+                <th scope="col" class="num-col">IS 命中率</th>
+                <th scope="col" class="num-col">OOS ATR 命中率</th>
+                <th scope="col" class="num-col">OOS 固定% 命中率</th>
+                <th scope="col" class="num-col">排除除息命中率</th>
+                <th scope="col" class="num-col">Lift (OOS)</th>
+                <th scope="col" class="num-col">捕獲率 Recall</th>
+                <th scope="col" class="num-col">價差誤差中位數</th>
+                <th scope="col" class="num-col">延遲中位數</th>
+                <th scope="col" class="num-col">誤報 15 日逆向</th>
+                <th scope="col" class="num-col">大盤全期命中率</th>
+              </tr>
+            </thead>
+            <tbody id="robust-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Feature Discovery -->
+    <section role="tabpanel" id="panel-features" aria-labelledby="tab-features" hidden>
+      <div class="panel-body">
+        <div class="controls-grid">
+          <div class="control-group">
+            <label for="feat-dir-filter">方向篩選：</label>
+            <select id="feat-dir-filter">
+              <option value="ALL">全部因子</option>
+              <option value="LOW">低點候選 (LOW)</option>
+              <option value="HIGH">高點候選 (HIGH)</option>
+            </select>
+          </div>
+          <span id="feat-status" class="match-pill num">點擊欄位標題即可排序</span>
+        </div>
+        <div id="feat-sort-live" class="sr-only" role="status" aria-live="polite"></div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="feat-table-caption">
+          <table class="data-table" id="feat-table">
+            <caption id="feat-table-caption">In-Sample (2017–2022) 單因子反向探勘排行榜（共 32 項技術與市場寬度因子）</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-type="text"><button type="button" commandfor="feat-table" command="--sort" aria-description="Sortable">方向</button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="feat-table" command="--sort" aria-description="Sortable">因子代碼</button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="feat-table" command="--sort" aria-description="Sortable">條件說明</button></th>
+                <th scope="col" data-type="number" class="num-col"><button type="button" commandfor="feat-table" command="--sort" aria-description="Sortable">訊號數</button></th>
+                <th scope="col" data-type="number" class="num-col"><button type="button" commandfor="feat-table" command="--sort" aria-description="Sortable">命中率%</button></th>
+                <th scope="col" data-type="number" class="num-col"><button type="button" commandfor="feat-table" command="--sort" aria-description="Sortable">嚴格命中%</button></th>
+                <th scope="col" data-type="number" class="num-col" aria-sort="descending"><button type="button" commandfor="feat-table" command="--sort" aria-description="Sortable">Lift 倍數</button></th>
+                <th scope="col" data-type="number" class="num-col"><button type="button" commandfor="feat-table" command="--sort" aria-description="Sortable">價差誤差%</button></th>
+                <th scope="col" data-type="number" class="num-col"><button type="button" commandfor="feat-table" command="--sort" aria-description="Sortable">延遲中位數</button></th>
+                <th scope="col" data-type="number" class="num-col"><button type="button" commandfor="feat-table" command="--sort" aria-description="Sortable">誤報逆向%</button></th>
+              </tr>
+            </thead>
+            <tbody id="feat-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Latest Scanner -->
+    <section role="tabpanel" id="panel-scanner" aria-labelledby="tab-scanner" hidden>
+      <div class="panel-body">
+        <div class="breadth-gauges" id="breadth-gauges"></div>
+        <div class="controls-grid">
+          <div class="control-group">
+            <label for="scan-mkt-filter">市場：</label>
+            <select id="scan-mkt-filter">
+              <option value="ALL">全部市場</option>
+              <option value="TWSE">上市 (TWSE)</option>
+              <option value="TPEx">上櫃 (TPEx)</option>
+              <option value="INDEX">大盤指數</option>
+            </select>
+            <label for="scan-dir-filter">條件：</label>
+            <select id="scan-dir-filter">
+              <option value="ALL">全部方向</option>
+              <option value="LOW">低點訊號 (L1–L3)</option>
+              <option value="HIGH">高點訊號 (H1–H3)</option>
+              <option value="L1">僅 L1 恐慌共振低</option>
+              <option value="L2">僅 L2 底背離洗盤低</option>
+              <option value="L3">僅 L3 強勢量縮低</option>
+              <option value="H1">僅 H1 寬度過熱高</option>
+              <option value="H2">僅 H2 頂背離滯漲高</option>
+              <option value="H3">僅 H3 極端乖離高</option>
+            </select>
+            <label for="scan-search" class="sr-only">搜尋代碼或名稱</label>
+            <span class="search-wrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="search" id="scan-search" placeholder="篩選代碼或名稱...">
+            </span>
+          </div>
+          <span id="scan-count" class="match-pill num"></span>
+        </div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="scan-table-caption">
+          <table class="data-table" id="scan-table">
+            <caption id="scan-table-caption">近 10 個交易日內全市場上市櫃普通股與大盤雙指數觸發清單（點擊代碼即刻載入 K 線）</caption>
+            <thead>
+              <tr>
+                <th scope="col">觸發日期</th>
+                <th scope="col">代碼</th>
+                <th scope="col">名稱</th>
+                <th scope="col">市場</th>
+                <th scope="col">觸發條件</th>
+                <th scope="col" class="num-col">收盤價</th>
+                <th scope="col" class="num-col">20MA乖離%</th>
+                <th scope="col" class="num-col">RSI(14)</th>
+                <th scope="col" class="num-col">KD K值</th>
+                <th scope="col" class="num-col">20日RS%</th>
+                <th scope="col" class="num-col">當日寬度%</th>
+              </tr>
+            </thead>
+            <tbody id="scan-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </div>
-
-  <!-- Tab 1: Chart -->
-  <section role="tabpanel" id="panel-chart" aria-labelledby="tab-chart">
-    <div class="panel-body">
-      <div id="alert-box" class="alert-banner" role="alert" hidden></div>
-
-      <div class="controls-grid">
-        <div class="control-group">
-          <label for="symbol-filter">全市場搜尋：</label>
-          <input type="search" id="symbol-filter" placeholder="輸入代碼或名稱（如 2330、台泥）" style="width:210px">
-          <label for="symbol-select">標的：</label>
-          <select id="symbol-select" style="min-width:190px"></select>
-          <span id="catalog-match-count" class="match-pill num"></span>
-        </div>
-
-        <div class="control-group" role="group" aria-label="時間區間快捷鍵">
-          <button type="button" class="btn tf-btn" data-bars="130">近6月</button>
-          <button type="button" class="btn tf-btn" data-bars="250">近1年</button>
-          <button type="button" class="btn tf-btn active" data-bars="740">近3年</button>
-          <button type="button" class="btn tf-btn" data-bars="1250">近5年</button>
-          <button type="button" class="btn tf-btn" data-bars="0">全部歷史</button>
-        </div>
-
-        <div class="control-group">
-          <label for="subpane-select">副圖：</label>
-          <select id="subpane-select">
-            <option value="breadth">180檔大盤市場寬度 (%)</option>
-            <option value="osc">RSI(14) 與 KD(9,3)</option>
-            <option value="bias">20MA 乖離率 (%) 與量比</option>
-          </select>
-        </div>
-
-        <div class="control-group">
-          <label for="csv-upload">匯入 CSV：</label>
-          <input type="file" id="csv-upload" accept=".csv,text/csv">
-        </div>
-      </div>
-
-      <div class="layer-toggles">
-        <label><input type="checkbox" id="chk-ma" checked> 均線 (MA5 / 20 / 60)</label>
-        <label><input type="checkbox" id="chk-gt" checked> <span class="swatch" style="background:var(--gt-low)"></span>/<span class="swatch" style="background:var(--gt-high)"></span> 事後真實高低點 (Ground Truth)</label>
-        <label><input type="checkbox" id="chk-low" checked> <span class="swatch" style="background:var(--tw-up)"></span> 低點訊號 (L1-L3)</label>
-        <label><input type="checkbox" id="chk-high" checked> <span class="swatch" style="background:var(--tw-dn)"></span> 高點訊號 (H1-H3)</label>
-        <label><input type="checkbox" id="chk-sandbox"> 套用下方沙盒參數重算訊號</label>
-      </div>
-
-      <div class="readout-bar num" id="crosshair-readout">將滑鼠移至圖表上可檢視當日未還原現貨價、均線、市場寬度與觸發條件；在圖表區滾輪可縮放、按住拖曳可平移。</div>
-
-      <div class="canvas-box">
-        <canvas id="main-chart-canvas" height="440" aria-label="未還原現貨 K 線與波段高低點對照圖"></canvas>
-      </div>
-      <div class="canvas-box" style="margin-top:0.5rem">
-        <canvas id="sub-chart-canvas" height="175" aria-label="大盤市場寬度與動能副圖"></canvas>
-      </div>
-
-      <div class="sandbox-panel">
-        <div class="sandbox-head">
-          <h3>即時參數微調沙盒（動態驗證當前標的之命中率、價差誤差 % 與延遲天數）</h3>
-          <button type="button" class="btn" id="sandbox-reset-btn">重設預設門檻</button>
-        </div>
-        <div class="sliders-grid">
-          <div class="slider-item">
-            <label for="sld-b-panic">大盤恐慌寬度門檻 (20MA % ≤ <span id="val-b-panic" class="num">25</span>%)</label>
-            <input type="range" id="sld-b-panic" min="10" max="45" step="1" value="25">
-          </div>
-          <div class="slider-item">
-            <label for="sld-b-hot">大盤過熱寬度門檻 (20MA % ≥ <span id="val-b-hot" class="num">75</span>%)</label>
-            <input type="range" id="sld-b-hot" min="55" max="90" step="1" value="75">
-          </div>
-          <div class="slider-item">
-            <label for="sld-rsi-os">超賣 RSI 門檻 (≤ <span id="val-rsi-os" class="num">34</span>)</label>
-            <input type="range" id="sld-rsi-os" min="20" max="45" step="1" value="34">
-          </div>
-          <div class="slider-item">
-            <label for="sld-rsi-ob">超買 RSI 門檻 (≥ <span id="val-rsi-ob" class="num">68</span>)</label>
-            <input type="range" id="sld-rsi-ob" min="55" max="82" step="1" value="68">
-          </div>
-          <div class="slider-item">
-            <label for="sld-cooldown">同方向冷卻期 (<span id="val-cooldown" class="num">10</span> 交易日)</label>
-            <input type="range" id="sld-cooldown" min="3" max="25" step="1" value="10">
-          </div>
-        </div>
-        <div class="sandbox-stats num" id="sandbox-stats"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Tab 2: Setups & Validation -->
-  <section role="tabpanel" id="panel-setups" aria-labelledby="tab-setups" hidden>
-    <div class="panel-body">
-      <div class="info-banner">
-        所有門檻均<strong>嚴格僅於 180 檔核心流動性池 In-Sample（2017–2022）探勘校正</strong>，以下卡片列示未曾偷看的 <strong>Out-of-Sample（2023–2026）純轉折精準度</strong>，並將定案規則同步套用至全部上市櫃個股提供即時查詢與掃描。
-      </div>
-
-      <h2 style="margin:0.2rem 0 0.7rem;font-size:1.05rem;">一、最終收斂之 6 組精簡實戰條件卡（3 低 ＋ 3 高）</h2>
-      <div class="cards-grid" id="setup-cards-grid"></div>
-
-      <h2 style="margin:0.4rem 0 0.7rem;font-size:1.05rem;">二、Out-of-Sample 誤差分布與確認延遲直方圖</h2>
-      <div class="controls-grid" style="margin-bottom:0.65rem;padding-bottom:0.6rem;">
-        <div class="control-group">
-          <label for="dist-setup-select">檢視組合：</label>
-          <select id="dist-setup-select">
-            <option value="L_ALL">全部低點聯集 (L_ALL)</option>
-            <option value="L1">L1 大盤恐慌共振低點</option>
-            <option value="L2">L2 動能底背離洗盤低點</option>
-            <option value="L3">L3 強勢量縮回測低點</option>
-            <option value="H_ALL">全部高點聯集 (H_ALL)</option>
-            <option value="H1">H1 大盤過熱／寬度背離高點</option>
-            <option value="H2">H2 動能頂背離滯漲高點</option>
-            <option value="H3">H3 極端正乖離反轉高點</option>
-          </select>
-        </div>
-      </div>
-      <div class="charts-2col">
-        <div class="chart-card">
-          <h3>命中訊號「價差誤差 (%)」分布（愈靠近 0 愈貼近絕對高低點）</h3>
-          <canvas id="hist-error-canvas" height="230" aria-label="價差誤差百分比分布直方圖"></canvas>
-        </div>
-        <div class="chart-card">
-          <h3>命中訊號「確認延遲天數」分布（負值=左側提前／正值=右側確認）</h3>
-          <canvas id="hist-lag-canvas" height="230" aria-label="確認延遲天數分布直方圖"></canvas>
-        </div>
-      </div>
-
-      <h2 style="margin:0.4rem 0 0.7rem;font-size:1.05rem;">三、穩健性對照表（ATR vs 固定百分比／全樣本 vs 排除除息 ±3 日／個股 vs 大盤）</h2>
-      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="robust-table-caption">
-        <table class="data-table" id="robust-table">
-          <caption id="robust-table-caption">Out-of-Sample (2023–2026) 與全期間大盤雙指數精準度對照</caption>
-          <thead>
-            <tr>
-              <th scope="col">組合</th>
-              <th scope="col" class="num-col">IS 命中率</th>
-              <th scope="col" class="num-col">OOS ATR 命中率</th>
-              <th scope="col" class="num-col">OOS 固定% 命中率</th>
-              <th scope="col" class="num-col">排除除息命中率</th>
-              <th scope="col" class="num-col">Lift (OOS)</th>
-              <th scope="col" class="num-col">捕獲率 Recall</th>
-              <th scope="col" class="num-col">價差誤差中位數</th>
-              <th scope="col" class="num-col">延遲中位數</th>
-              <th scope="col" class="num-col">誤報15日逆向</th>
-              <th scope="col" class="num-col">大盤全期命中率</th>
-            </tr>
-          </thead>
-          <tbody id="robust-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- Tab 3: Feature Discovery -->
-  <section role="tabpanel" id="panel-features" aria-labelledby="tab-features" hidden>
-    <div class="panel-body">
-      <div class="controls-grid">
-        <div class="control-group">
-          <label for="feat-dir-filter">方向篩選：</label>
-          <select id="feat-dir-filter">
-            <option value="ALL">全部因子</option>
-            <option value="LOW">低點候選 (LOW)</option>
-            <option value="HIGH">高點候選 (HIGH)</option>
-          </select>
-        </div>
-        <span id="feat-status" class="num" style="color:var(--muted);font-size:0.83rem;">點擊欄位標題即可排序。</span>
-      </div>
-      <div id="feat-sort-live" class="sr-only" role="status" aria-live="polite"></div>
-      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="feat-table-caption">
-        <table class="data-table" id="feat-table">
-          <caption id="feat-table-caption">In-Sample (2017–2022) 單因子反向探勘排行榜（共 32 項技術與市場寬度因子）</caption>
-          <thead>
-            <tr>
-              <th scope="col" data-type="text"><button type="button" commandfor="feat-table" command="--sort" aria-description="Sortable">方向</button></th>
-              <th scope="col" data-type="text"><button type="button" commandfor="feat-table" command="--sort" aria-description="Sortable">因子代碼</button></th>
-              <th scope="col" data-type="text"><button type="button" commandfor="feat-table" command="--sort" aria-description="Sortable">條件說明</button></th>
-              <th scope="col" data-type="number" class="num-col"><button type="button" commandfor="feat-table" command="--sort" aria-description="Sortable">訊號數</button></th>
-              <th scope="col" data-type="number" class="num-col"><button type="button" commandfor="feat-table" command="--sort" aria-description="Sortable">命中率%</button></th>
-              <th scope="col" data-type="number" class="num-col"><button type="button" commandfor="feat-table" command="--sort" aria-description="Sortable">嚴格命中%</button></th>
-              <th scope="col" data-type="number" class="num-col" aria-sort="descending"><button type="button" commandfor="feat-table" command="--sort" aria-description="Sortable">Lift 倍數</button></th>
-              <th scope="col" data-type="number" class="num-col"><button type="button" commandfor="feat-table" command="--sort" aria-description="Sortable">價差誤差%</button></th>
-              <th scope="col" data-type="number" class="num-col"><button type="button" commandfor="feat-table" command="--sort" aria-description="Sortable">延遲中位數</button></th>
-              <th scope="col" data-type="number" class="num-col"><button type="button" commandfor="feat-table" command="--sort" aria-description="Sortable">誤報逆向%</button></th>
-            </tr>
-          </thead>
-          <tbody id="feat-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- Tab 4: Latest Scanner -->
-  <section role="tabpanel" id="panel-scanner" aria-labelledby="tab-scanner" hidden>
-    <div class="panel-body">
-      <div class="breadth-gauges" id="breadth-gauges"></div>
-      <div class="controls-grid">
-        <div class="control-group">
-          <label for="scan-mkt-filter">市場：</label>
-          <select id="scan-mkt-filter">
-            <option value="ALL">全部市場</option>
-            <option value="TWSE">上市 (TWSE)</option>
-            <option value="TPEx">上櫃 (TPEx)</option>
-            <option value="INDEX">大盤指數</option>
-          </select>
-          <label for="scan-dir-filter">條件：</label>
-          <select id="scan-dir-filter">
-            <option value="ALL">全部方向</option>
-            <option value="LOW">低點訊號 (L1-L3)</option>
-            <option value="HIGH">高點訊號 (H1-H3)</option>
-            <option value="L1">僅 L1 恐慌共振低</option>
-            <option value="L2">僅 L2 底背離洗盤低</option>
-            <option value="L3">僅 L3 強勢量縮低</option>
-            <option value="H1">僅 H1 寬度過熱高</option>
-            <option value="H2">僅 H2 頂背離滯漲高</option>
-            <option value="H3">僅 H3 極端乖離高</option>
-          </select>
-          <label for="scan-search">搜尋代碼／名稱：</label>
-          <input type="search" id="scan-search" placeholder="輸入關鍵字...">
-        </div>
-        <span id="scan-count" class="num" style="color:var(--muted);font-size:0.83rem;"></span>
-      </div>
-      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="scan-table-caption">
-        <table class="data-table" id="scan-table">
-          <caption id="scan-table-caption">近 10 個交易日內全市場上市櫃普通股與大盤雙指數觸發清單（點擊代碼即刻載入 K 線）</caption>
-          <thead>
-            <tr>
-              <th scope="col">觸發日期</th>
-              <th scope="col">代碼</th>
-              <th scope="col">名稱</th>
-              <th scope="col">市場</th>
-              <th scope="col">觸發條件</th>
-              <th scope="col" class="num-col">收盤價</th>
-              <th scope="col" class="num-col">20MA乖離%</th>
-              <th scope="col" class="num-col">RSI(14)</th>
-              <th scope="col" class="num-col">KD K值</th>
-              <th scope="col" class="num-col">20日RS%</th>
-              <th scope="col" class="num-col">當日寬度%</th>
-            </tr>
-          </thead>
-          <tbody id="scan-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
 </main>
 
 <footer class="site-footer">
-  台灣股市波段高低點量化研究與實證儀表板（全上市櫃查詢版）｜ 資料口徑：未還原現貨 OHLCV（大盤 10 年／全上市櫃個股近 5 年）｜ 本工具僅供量化研究與歷史統計驗證，不構成任何投資建議 ｜ <strong>開發者：Thomas</strong>
+  台股波段高低點量化研究與實證儀表板（全上市櫃查詢版）｜ 資料口徑：未還原現貨 OHLCV（大盤 10 年／全上市櫃個股近 5 年）｜ 僅供量化研究與歷史統計驗證，不構成任何投資建議 ｜ <strong>開發者：Thomas</strong>
 </footer>
 
 <script id="dashboard-data" type="application/json">__DASHBOARD_DATA_JSON__</script>
@@ -900,8 +1875,13 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   function showAlert(msg) {
     const box = document.getElementById("alert-box");
-    if (!msg) { box.hidden = true; box.textContent = ""; }
-    else { box.hidden = false; box.textContent = msg; }
+    if (!msg) {
+      box.hidden = true;
+      box.textContent = "";
+    } else {
+      box.hidden = false;
+      box.textContent = msg;
+    }
   }
 
   function fmt(val, digits = 2) {
@@ -909,20 +1889,67 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
     return Number(val).toFixed(digits);
   }
 
-  document.getElementById("theme-toggle-btn").addEventListener("click", () => {
-    const curr = document.documentElement.getAttribute("data-theme");
-    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const isDark = curr ? curr === "dark" : prefersDark;
-    document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+  // Modern two-state color scheme toggle (respects system preference, removes override when reverting to system)
+  const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+  const darkMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+  function getSystemScheme() {
+    return darkMQ && darkMQ.matches ? "dark" : "light";
+  }
+
+  function getEffectiveScheme() {
+    const attr = document.documentElement.getAttribute("data-theme");
+    if (attr === "dark" || attr === "light") return attr;
+    return getSystemScheme();
+  }
+
+  function syncThemeUI() {
+    const eff = getEffectiveScheme();
+    const labelEl = document.getElementById("theme-toggle-label");
+    const btnEl = document.getElementById("theme-toggle-btn");
+    if (labelEl) labelEl.textContent = eff === "dark" ? "淺色模式" : "深色模式";
+    if (btnEl) btnEl.setAttribute("aria-label", eff === "dark" ? "切換至淺色主題" : "切換至深色主題");
+  }
+
+  function applyColorScheme(stored) {
+    if (stored === "light" || stored === "dark") {
+      document.documentElement.setAttribute("data-theme", stored);
+      if (colorSchemeMeta) colorSchemeMeta.content = stored;
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+      if (colorSchemeMeta) colorSchemeMeta.content = "light dark";
+    }
+    syncThemeUI();
     drawAllVisibleCharts();
+  }
+
+  document.getElementById("theme-toggle-btn").addEventListener("click", () => {
+    const target = getEffectiveScheme() === "dark" ? "light" : "dark";
+    const sys = getSystemScheme();
+    try {
+      if (target === sys) localStorage.removeItem("color-scheme");
+      else localStorage.setItem("color-scheme", target);
+    } catch (_) {}
+    applyColorScheme(target === sys ? null : target);
   });
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === "color-scheme") applyColorScheme(e.newValue);
+  });
+
+  if (darkMQ && typeof darkMQ.addEventListener === "function") {
+    darkMQ.addEventListener("change", () => {
+      syncThemeUI();
+      drawAllVisibleCharts();
+    });
+  }
 
   function renderHeaderAndKPIs() {
     const m = DATA.meta;
     const b = DATA.latestBreadth;
     const qCnt = m.queryableCount || m.stockCount;
     document.getElementById("meta-subtitle").textContent =
-      `全市場可查詢：加權＋櫃買＋${qCnt.toLocaleString()} 檔上市櫃普通股（寬度基準：流動性前 ${m.stockCount} 檔）｜ 資料最新：${m.latestDate}`;
+      `加權＋櫃買＋${qCnt.toLocaleString()} 檔上市櫃普通股（寬度基準：前 ${m.stockCount} 檔）｜ 最新資料 ${m.latestDate}`;
 
     const oosLow = DATA.summaryByGroup.OOS_STOCKS_ATR.L_ALL;
     const oosHigh = DATA.summaryByGroup.OOS_STOCKS_ATR.H_ALL;
@@ -930,15 +1957,15 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
     const idxHigh = DATA.summaryByGroup.FULL_INDICES_ATR.H_ALL;
     const totalRecent = DATA.latestSignalsTotal || DATA.latestSignals.length;
 
-    const cards = [
-      { label: "OOS 低點聯集命中率", val: `${oosLow.hit_rate_pct}%`, sub: `Lift ${oosLow.lift}x ｜ 誤差中位數 ${oosLow.median_price_err_pct}% ｜ 延遲 ${oosLow.median_lag_days} 日`, cls: "text-up" },
-      { label: "OOS 高點聯集命中率", val: `${oosHigh.hit_rate_pct}%`, sub: `Lift ${oosHigh.lift}x ｜ 誤差中位數 ${oosHigh.median_price_err_pct}% ｜ 延遲 ${oosHigh.median_lag_days} 日`, cls: "text-dn" },
-      { label: "大盤雙指數全期命中率", val: `低 ${idxLow.hit_rate_pct}% / 高 ${idxHigh.hit_rate_pct}%`, sub: `加權＋櫃買（低 ${idxLow.hits}/${idxLow.signals}、高 ${idxHigh.hits}/${idxHigh.signals}）`, cls: "text-accent" },
-      { label: "最新大盤市場寬度 (20MA)", val: `${fmt(b.breadth_ma20, 1)}%`, sub: `站上 60MA：${fmt(b.breadth_ma60, 1)}% ｜ 加權 ${fmt(b.taiex_close, 0)}`, cls: Number(b.breadth_ma20) <= 28 ? "text-up" : Number(b.breadth_ma20) >= 72 ? "text-dn" : "" },
-      { label: "全市場可查詢與近期訊號", val: `${qCnt.toLocaleString()} 檔`, sub: `近 10 日全市場觸發 ${totalRecent.toLocaleString()} 筆訊號`, cls: "" },
+    const cells = [
+      { label: "OOS 低點聯集命中率", val: `${oosLow.hit_rate_pct}%`, sub: `Lift ${oosLow.lift}x · 誤差 ${oosLow.median_price_err_pct}% · 延遲 ${oosLow.median_lag_days} 日`, cls: "text-up" },
+      { label: "OOS 高點聯集命中率", val: `${oosHigh.hit_rate_pct}%`, sub: `Lift ${oosHigh.lift}x · 誤差 ${oosHigh.median_price_err_pct}% · 延遲 ${oosHigh.median_lag_days} 日`, cls: "text-dn" },
+      { label: "大盤雙指數全期命中率", val: `低 ${idxLow.hit_rate_pct}% / 高 ${idxHigh.hit_rate_pct}%`, sub: `加權＋櫃買（低 ${idxLow.hits}/${idxLow.signals} · 高 ${idxHigh.hits}/${idxHigh.signals}）`, cls: "text-accent" },
+      { label: "最新大盤市場寬度 (20MA)", val: `${fmt(b.breadth_ma20, 1)}%`, sub: `60MA 站上 ${fmt(b.breadth_ma60, 1)}% · 加權 ${fmt(b.taiex_close, 0)}`, cls: Number(b.breadth_ma20) <= 28 ? "text-up" : Number(b.breadth_ma20) >= 72 ? "text-dn" : "" },
+      { label: "全市場可查詢標的", val: `${qCnt.toLocaleString()} 檔`, sub: `近 10 日全市場觸發 ${totalRecent.toLocaleString()} 筆訊號`, cls: "" },
     ];
-    document.getElementById("kpi-strip").innerHTML = cards
-      .map((c) => `<div class="kpi-card"><div class="kpi-label">${c.label}</div><div class="kpi-val num ${c.cls}">${c.val}</div><div class="kpi-sub num">${c.sub}</div></div>`)
+    document.getElementById("kpi-strip").innerHTML = cells
+      .map((c) => `<div class="kpi-cell"><div class="kpi-label">${c.label}</div><div class="kpi-val num ${c.cls}">${c.val}</div><div class="kpi-sub num">${c.sub}</div></div>`)
       .join("");
   }
 
@@ -963,12 +1990,16 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
   });
 
   // 全市場目錄搜尋與按需載入 (Lazy Fetch data/s/{code}.json)
+  function formatOptionLabel(s) {
+    const tag = s.market === "INDEX" ? "[指數]" : s.market === "TPEx" ? "[櫃]" : s.market === "CSV" ? "[匯入]" : "[市]";
+    return `${s.code} ${s.name} ${tag}`;
+  }
+
   function populateSymbolSelect(filterText = "") {
     const sel = document.getElementById("symbol-select");
     const countEl = document.getElementById("catalog-match-count");
     const kw = filterText.trim().toLowerCase();
     const matched = catalog.filter((s) => !kw || s.code.toLowerCase().includes(kw) || s.name.toLowerCase().includes(kw));
-    // 優先把完全代碼相符或開頭相符排最前
     if (kw) {
       matched.sort((a, b) => {
         const ae = a.code.toLowerCase() === kw ? 0 : a.code.toLowerCase().startsWith(kw) ? 1 : 2;
@@ -978,14 +2009,11 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     const maxShow = 150;
     const shown = matched.slice(0, maxShow);
-    // 確保當前 activeCode 也在選項內（無關鍵字時）
     if (!kw && state.activeCode && !shown.some((x) => x.code === state.activeCode)) {
       const cur = catalogMap.get(state.activeCode);
       if (cur) shown.unshift(cur);
     }
-    sel.innerHTML = shown
-      .map((s) => `<option value="${s.code}">${s.code} ${s.name}${s.market === "INDEX" ? " [指數]" : s.market === "TPEx" ? " [櫃]" : s.market === "CSV" ? " [匯入]" : " [市]"}</option>`)
-      .join("");
+    sel.innerHTML = shown.map((s) => `<option value="${s.code}">${formatOptionLabel(s)}</option>`).join("");
     countEl.textContent = kw
       ? `符合 ${matched.length} 檔${matched.length > maxShow ? `（顯示前 ${maxShow}）` : ""}`
       : `共 ${catalog.length.toLocaleString()} 檔可查`;
@@ -1005,7 +2033,7 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
       if (meta) {
         const opt = document.createElement("option");
         opt.value = meta.code;
-        opt.textContent = `${meta.code} ${meta.name}${meta.market === "INDEX" ? " [指數]" : meta.market === "TPEx" ? " [櫃]" : meta.market === "CSV" ? " [匯入]" : " [市]"}`;
+        opt.textContent = formatOptionLabel(meta);
         sel.insertBefore(opt, sel.firstChild);
       }
     }
@@ -1143,10 +2171,10 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
     const h = evalSide(sigs.high, highPiv, false);
     const spanTxt = `${bars[0][0]} ～ ${bars[bars.length - 1][0]}（${bars.length} 交易日）`;
     document.getElementById("sandbox-stats").innerHTML =
-      `<span>當前標的 <strong>${sym.code} ${sym.name}</strong>（${spanTxt}）：</span>` +
+      `<span>當前標的 <strong>${sym.code} ${sym.name}</strong>（${spanTxt}）</span>` +
       `<span class="text-up">低點訊號 <strong>${l.hits}/${l.n}</strong>（命中率 ${l.rate}%｜誤差中位數 ${l.err}%｜延遲 ${l.lag} 日）</span>` +
       `<span class="text-dn">高點訊號 <strong>${h.hits}/${h.n}</strong>（命中率 ${h.rate}%｜誤差中位數 ${h.err}%｜延遲 ${h.lag} 日）</span>` +
-      `<span>模式：${state.useSandbox || sym.market === "CSV" ? "即時沙盒參數" : "研究定案參數 (L1-L3 / H1-H3)"}</span>`;
+      `<span>模式：<strong>${state.useSandbox || sym.market === "CSV" ? "即時沙盒參數" : "研究定案參數 (L1-L3 / H1-H3)"}</strong></span>`;
   }
 
   function resizeCanvasHiDPI(canvas, cssHeight) {
@@ -1169,6 +2197,42 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
     return { start, end: Math.max(start, end) };
   }
 
+  function renderTelemetryReadout(sym, idx, lowSet, highSet) {
+    const b = sym.bars[idx];
+    const prevClose = idx > 0 ? sym.bars[idx - 1][4] : null;
+    const chgPct = prevClose && prevClose > 0 ? ((b[4] - prevClose) / prevClose) * 100 : null;
+    const chgCls = chgPct === null ? "" : chgPct > 0 ? "text-up" : chgPct < 0 ? "text-dn" : "";
+    const chgStr = chgPct === null ? "" : ` (${chgPct >= 0 ? "+" : ""}${chgPct.toFixed(2)}%)`;
+    const b20v = getBreadth(b[0], 0);
+    const tags = [];
+    if (b[15] === 1) tags.push('<span class="ro-tag ro-tag-gt">真實低點</span>');
+    if (b[15] === -1) tags.push('<span class="ro-tag ro-tag-gt">真實高點</span>');
+    if (lowSet.has(idx)) tags.push('<span class="ro-tag ro-tag-low">▲ 低點訊號</span>');
+    if (highSet.has(idx)) tags.push('<span class="ro-tag ro-tag-high">▼ 高點訊號</span>');
+    if (b[16] === 1) tags.push('<span class="ro-tag ro-tag-muted">除息日</span>');
+
+    document.getElementById("crosshair-readout").innerHTML =
+      `<span class="ro-item"><strong class="ro-v">${sym.code} ${sym.name}</strong></span>` +
+      `<span class="ro-item"><span class="ro-k">日期</span><span class="ro-v">${b[0]}</span></span>` +
+      `<span class="ro-item"><span class="ro-k">開</span><span class="ro-v">${fmt(b[1])}</span><span class="ro-k">高</span><span class="ro-v">${fmt(b[2])}</span><span class="ro-k">低</span><span class="ro-v">${fmt(b[3])}</span><span class="ro-k">收</span><span class="ro-v ${chgCls}">${fmt(b[4])}${chgStr}</span></span>` +
+      `<span class="ro-item"><span class="ro-k">20MA</span><span class="ro-v">${fmt(b[7])}</span><span class="ro-k">乖離</span><span class="ro-v ${b[12] >= 0 ? "text-up" : "text-dn"}">${fmt(b[12])}%</span></span>` +
+      `<span class="ro-item"><span class="ro-k">RSI</span><span class="ro-v">${fmt(b[9], 1)}</span><span class="ro-k">K</span><span class="ro-v">${fmt(b[10], 1)}</span></span>` +
+      `<span class="ro-item"><span class="ro-k">20MA寬度</span><span class="ro-v">${fmt(b20v, 1)}%</span></span>` +
+      (tags.length ? `<span class="ro-item">${tags.join(" ")}</span>` : "");
+  }
+
+  function drawAxisPill(ctx, x, y, width, text, bgColor, fgColor) {
+    const h = 18;
+    const top = Math.max(2, Math.min(ctx.canvas.clientHeight - h - 2, y - h / 2));
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(x, top, width, h, 3) : ctx.rect(x, top, width, h);
+    ctx.fill();
+    ctx.fillStyle = fgColor;
+    ctx.textAlign = "left";
+    ctx.fillText(text, x + 5, top + 12.5);
+  }
+
   function drawMainAndSubCharts() {
     const panel = document.getElementById("panel-chart");
     if (panel.hidden) return;
@@ -1182,24 +2246,31 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     const { start, end } = getVisibleSlice(sym);
     const visibleCount = end - start + 1;
-    const padL = 28, padR = 68, padT = 20, padB = 26;
+    const padL = 18, padR = 72, padT = 18, padB = 26;
 
     const mainCanvas = document.getElementById("main-chart-canvas");
     const subCanvas = document.getElementById("sub-chart-canvas");
-    const { ctx, w, h } = resizeCanvasHiDPI(mainCanvas, 430);
-    const { ctx: sctx, w: sw, h: sh } = resizeCanvasHiDPI(subCanvas, 170);
+    const { ctx, w, h } = resizeCanvasHiDPI(mainCanvas, 445);
+    const { ctx: sctx, w: sw, h: sh } = resizeCanvasHiDPI(subCanvas, 175);
 
     const plotW = w - padL - padR;
     const plotH = h - padT - padB;
 
     const cBg = getCSSVar("--surface", "#ffffff");
-    const cGrid = getCSSVar("--border", "#d5dce6");
-    const cText = getCSSVar("--muted", "#526277");
-    const cUp = getCSSVar("--tw-up", "#c62828");
-    const cDn = getCSSVar("--tw-dn", "#166534");
+    const cGrid = getCSSVar("--chart-grid", "#e2e8f0");
+    const cAxis = getCSSVar("--chart-axis", "#475569");
+    const cCross = getCSSVar("--chart-crosshair", "#64748b");
+    const cUp = getCSSVar("--tw-up", "#be123c");
+    const cDn = getCSSVar("--tw-dn", "#047857");
     const cGtL = getCSSVar("--gt-low", "#b45309");
     const cGtH = getCSSVar("--gt-high", "#1d4ed8");
-    const cAccent = getCSSVar("--accent", "#0f4c81");
+    const cAccent = getCSSVar("--accent", "#0b57a4");
+    const cAccentFg = getCSSVar("--accent-fg", "#ffffff");
+    const cMa5 = getCSSVar("--ma5", "#d97706");
+    const cMa20 = getCSSVar("--ma20", "#0b57a4");
+    const cMa60 = getCSSVar("--ma60", "#64748b");
+    const cText = getCSSVar("--text", "#0f172a");
+    const fontNum = getCSSVar("--font-num", "monospace");
 
     ctx.fillStyle = cBg;
     ctx.fillRect(0, 0, w, h);
@@ -1211,44 +2282,62 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
       if (b[2] > maxP) maxP = b[2];
     }
     if (!Number.isFinite(minP) || maxP <= minP) { minP = 0; maxP = 100; }
-    const padP = (maxP - minP) * 0.08;
+    const padP = (maxP - minP) * 0.09;
     minP -= padP; maxP += padP;
 
     const xOf = (i) => padL + ((i - start + 0.5) / visibleCount) * plotW;
     const yOf = (p) => padT + ((maxP - p) / (maxP - minP)) * plotH;
 
+    // Horizontal dashed price gridlines
+    ctx.save();
     ctx.strokeStyle = cGrid;
     ctx.lineWidth = 1;
-    ctx.font = "11px " + getCSSVar("--font-num", "monospace");
-    ctx.fillStyle = cText;
+    ctx.setLineDash([3, 3]);
+    ctx.font = "11px " + fontNum;
+    ctx.fillStyle = cAxis;
     ctx.textAlign = "left";
     for (let g = 0; g <= 5; g++) {
       const val = minP + ((maxP - minP) * g) / 5;
-      const y = yOf(val);
+      const y = Math.round(yOf(val)) + 0.5;
       ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-      ctx.fillText(val >= 1000 ? val.toFixed(0) : val.toFixed(1), w - padR + 6, y + 4);
+      ctx.fillText(val >= 1000 ? val.toFixed(0) : val.toFixed(1), w - padR + 7, y + 4);
     }
+    ctx.restore();
 
+    // Right price axis separator
+    ctx.strokeStyle = cGrid;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(w - padR + 0.5, 0); ctx.lineTo(w - padR + 0.5, h - padB); ctx.stroke();
+
+    // X-axis dates
+    ctx.font = "11px " + fontNum;
+    ctx.fillStyle = cAxis;
     ctx.textAlign = "center";
     const stepX = Math.max(1, Math.floor(visibleCount / 7));
     for (let i = start; i <= end; i += stepX) {
       ctx.fillText(sym.bars[i][0].slice(0, 7), xOf(i), h - 8);
     }
 
-    const bodyW = Math.max(1.2, Math.min(9, (plotW / visibleCount) * 0.68));
+    // Candlesticks
+    const bodyW = Math.max(1.4, Math.min(9.5, (plotW / visibleCount) * 0.68));
     for (let i = start; i <= end; i++) {
       const b = sym.bars[i];
       const x = xOf(i);
       const col = b[4] >= b[1] ? cUp : cDn;
-      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1;
+      ctx.strokeStyle = col;
+      ctx.fillStyle = col;
+      ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x, yOf(b[2])); ctx.lineTo(x, yOf(b[3])); ctx.stroke();
       const yO = yOf(b[1]), yC = yOf(b[4]);
-      ctx.fillRect(x - bodyW / 2, Math.min(yO, yC), bodyW, Math.max(1, Math.abs(yC - yO)));
+      ctx.fillRect(x - bodyW / 2, Math.min(yO, yC), bodyW, Math.max(1.2, Math.abs(yC - yO)));
     }
 
+    // Moving averages
     if (state.showMA) {
-      for (const [colIdx, color] of [[6, "#e67e22"], [7, cAccent], [8, "#7f8c8d"]]) {
-        ctx.strokeStyle = color; ctx.lineWidth = 1.3; ctx.beginPath();
+      for (const [colIdx, color, lw] of [[6, cMa5, 1.25], [7, cMa20, 1.5], [8, cMa60, 1.25]]) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
         let started = false;
         for (let i = start; i <= end; i++) {
           const val = sym.bars[i][colIdx]; if (val === null) continue;
@@ -1259,50 +2348,110 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
     }
 
+    // Ground Truth diamonds with surface halo stroke for crisp contrast in both light & dark themes
     if (state.showGT) {
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = cBg;
       for (let i = start; i <= end; i++) {
         const gt = sym.bars[i][15]; if (gt === 0) continue;
         const x = xOf(i);
         const y = gt === 1 ? yOf(sym.bars[i][3]) + 10 : yOf(sym.bars[i][2]) - 10;
         ctx.fillStyle = gt === 1 ? cGtL : cGtH;
-        ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 5, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 5, y); ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x, y - 5.5); ctx.lineTo(x + 5.5, y); ctx.lineTo(x, y + 5.5); ctx.lineTo(x - 5.5, y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
       }
     }
 
+    // Low / High detection triangles with surface halo stroke
     if (state.showLow) {
       ctx.fillStyle = cUp;
+      ctx.strokeStyle = cBg;
+      ctx.lineWidth = 1.4;
       for (let i = start; i <= end; i++) {
         if (!lowSet.has(i)) continue;
-        const x = xOf(i), y = yOf(sym.bars[i][3]) + 20;
-        ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x - 5, y + 4); ctx.lineTo(x + 5, y + 4); ctx.closePath(); ctx.fill();
+        const x = xOf(i), y = yOf(sym.bars[i][3]) + 22;
+        ctx.beginPath();
+        ctx.moveTo(x, y - 6); ctx.lineTo(x - 5.5, y + 4.5); ctx.lineTo(x + 5.5, y + 4.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
       }
     }
     if (state.showHigh) {
       ctx.fillStyle = cDn;
+      ctx.strokeStyle = cBg;
+      ctx.lineWidth = 1.4;
       for (let i = start; i <= end; i++) {
         if (!highSet.has(i)) continue;
-        const x = xOf(i), y = yOf(sym.bars[i][2]) - 20;
-        ctx.beginPath(); ctx.moveTo(x, y + 6); ctx.lineTo(x - 5, y - 4); ctx.lineTo(x + 5, y - 4); ctx.closePath(); ctx.fill();
+        const x = xOf(i), y = yOf(sym.bars[i][2]) - 22;
+        ctx.beginPath();
+        ctx.moveTo(x, y + 6); ctx.lineTo(x - 5.5, y - 4.5); ctx.lineTo(x + 5.5, y - 4.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
       }
     }
 
-    sctx.fillStyle = cBg; sctx.fillRect(0, 0, sw, sh);
-    const sPadT = 16, sPadB = 20, sPlotH = sh - sPadT - sPadB;
-    sctx.font = "11px " + getCSSVar("--font-num", "monospace");
+    // Latest close price line & right-axis tag pill
+    const lastBar = sym.bars[end];
+    const lastY = yOf(lastBar[4]);
+    const lastCol = lastBar[4] >= lastBar[1] ? cUp : cDn;
+    ctx.save();
+    ctx.strokeStyle = lastCol;
+    ctx.globalAlpha = 0.45;
+    ctx.setLineDash([2, 3]);
+    ctx.beginPath(); ctx.moveTo(padL, lastY); ctx.lineTo(w - padR, lastY); ctx.stroke();
+    ctx.restore();
+    ctx.font = "600 11px " + fontNum;
+    drawAxisPill(ctx, w - padR + 2, lastY, padR - 5, lastBar[4] >= 1000 ? lastBar[4].toFixed(0) : lastBar[4].toFixed(1), lastCol, cAccentFg);
+
+    // Subpane rendering
+    sctx.fillStyle = cBg;
+    sctx.fillRect(0, 0, sw, sh);
+    const sPadT = 22, sPadB = 18, sPlotH = sh - sPadT - sPadB;
+    sctx.font = "11px " + fontNum;
+
+    // Subpane right axis separator
+    sctx.strokeStyle = cGrid;
+    sctx.lineWidth = 1;
+    sctx.beginPath(); sctx.moveTo(sw - padR + 0.5, 0); sctx.lineTo(sw - padR + 0.5, sh - sPadB); sctx.stroke();
 
     if (state.subpane === "breadth") {
       const syOf = (v) => sPadT + ((100 - v) / 100) * sPlotH;
-      sctx.fillStyle = getCSSVar("--tw-up-soft", "#fdeaea");
+      sctx.fillStyle = getCSSVar("--tw-up-soft", "#fff1f2");
       sctx.fillRect(padL, syOf(state.sandbox.bPanic), plotW, syOf(0) - syOf(state.sandbox.bPanic));
-      sctx.fillStyle = getCSSVar("--tw-dn-soft", "#e7f6ec");
+      sctx.fillStyle = getCSSVar("--tw-dn-soft", "#ecfdf5");
       sctx.fillRect(padL, syOf(100), plotW, syOf(state.sandbox.bHot) - syOf(100));
-      sctx.strokeStyle = cGrid; sctx.fillStyle = cText; sctx.textAlign = "left";
+
+      sctx.save();
+      sctx.strokeStyle = cGrid;
+      sctx.setLineDash([3, 3]);
+      sctx.fillStyle = cAxis;
+      sctx.textAlign = "left";
       [0, 25, 50, 75, 100].forEach((lv) => {
-        const y = syOf(lv); sctx.beginPath(); sctx.moveTo(padL, y); sctx.lineTo(sw - padR, y); sctx.stroke();
-        sctx.fillText(`${lv}%`, sw - padR + 6, y + 4);
+        const y = Math.round(syOf(lv)) + 0.5;
+        sctx.beginPath(); sctx.moveTo(padL, y); sctx.lineTo(sw - padR, y); sctx.stroke();
+        sctx.fillText(`${lv}%`, sw - padR + 7, y + 4);
       });
-      [[0, cAccent], [1, "#e67e22"]].forEach(([bIdx, col]) => {
-        sctx.strokeStyle = col; sctx.lineWidth = 1.6; sctx.beginPath(); let st = false;
+      sctx.restore();
+
+      // Dynamic panic/hot threshold dashed lines
+      sctx.save();
+      sctx.setLineDash([4, 3]);
+      sctx.lineWidth = 1;
+      sctx.strokeStyle = cUp;
+      const yPanic = syOf(state.sandbox.bPanic);
+      sctx.beginPath(); sctx.moveTo(padL, yPanic); sctx.lineTo(sw - padR, yPanic); sctx.stroke();
+      sctx.strokeStyle = cDn;
+      const yHot = syOf(state.sandbox.bHot);
+      sctx.beginPath(); sctx.moveTo(padL, yHot); sctx.lineTo(sw - padR, yHot); sctx.stroke();
+      sctx.restore();
+
+      [[0, cAccent], [1, cMa5]].forEach(([bIdx, col]) => {
+        sctx.strokeStyle = col; sctx.lineWidth = 1.65; sctx.beginPath(); let st = false;
         for (let i = start; i <= end; i++) {
           const val = getBreadth(sym.bars[i][0], bIdx); if (val === null) continue;
           const x = xOf(i), y = syOf(val);
@@ -1310,17 +2459,24 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
         }
         sctx.stroke();
       });
-      sctx.fillStyle = cText;
-      sctx.fillText("藍：180檔站上20MA% ｜ 橘：站上60MA%（紅底=恐慌區／綠底=過熱區）", padL + 4, 12);
+      sctx.fillStyle = cAxis;
+      sctx.textAlign = "left";
+      sctx.fillText(`市場寬度（180 檔池）：藍=20MA% ｜ 橘=60MA% ｜ 恐慌線 ≤${state.sandbox.bPanic}% / 過熱線 ≥${state.sandbox.bHot}%`, padL + 2, 14);
     } else if (state.subpane === "osc") {
       const syOf = (v) => sPadT + ((100 - v) / 100) * sPlotH;
-      sctx.strokeStyle = cGrid; sctx.fillStyle = cText; sctx.textAlign = "left";
+      sctx.save();
+      sctx.strokeStyle = cGrid;
+      sctx.setLineDash([3, 3]);
+      sctx.fillStyle = cAxis;
+      sctx.textAlign = "left";
       [20, 30, 50, 70, 80].forEach((lv) => {
-        const y = syOf(lv); sctx.beginPath(); sctx.moveTo(padL, y); sctx.lineTo(sw - padR, y); sctx.stroke();
-        sctx.fillText(`${lv}`, sw - padR + 6, y + 4);
+        const y = Math.round(syOf(lv)) + 0.5;
+        sctx.beginPath(); sctx.moveTo(padL, y); sctx.lineTo(sw - padR, y); sctx.stroke();
+        sctx.fillText(`${lv}`, sw - padR + 7, y + 4);
       });
-      [[9, cAccent], [10, cUp], [11, cDn]].forEach(([idx, col]) => {
-        sctx.strokeStyle = col; sctx.lineWidth = idx === 9 ? 1.7 : 1.2; sctx.beginPath(); let st = false;
+      sctx.restore();
+      [[9, cAccent, 1.7], [10, cUp, 1.25], [11, cDn, 1.25]].forEach(([idx, col, lw]) => {
+        sctx.strokeStyle = col; sctx.lineWidth = lw; sctx.beginPath(); let st = false;
         for (let i = start; i <= end; i++) {
           const v = sym.bars[i][idx]; if (v === null) continue;
           const x = xOf(i), y = syOf(v);
@@ -1328,18 +2484,25 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
         }
         sctx.stroke();
       });
-      sctx.fillStyle = cText;
-      sctx.fillText("藍：RSI(14) ｜ 紅：KD K值 ｜ 綠：KD D值", padL + 4, 12);
+      sctx.fillStyle = cAxis;
+      sctx.textAlign = "left";
+      sctx.fillText("動能震盪：藍=RSI(14) ｜ 紅=KD K值 ｜ 綠=KD D值", padL + 2, 14);
     } else {
       let maxAbs = 10;
       for (let i = start; i <= end; i++) if (sym.bars[i][12] !== null) maxAbs = Math.max(maxAbs, Math.abs(sym.bars[i][12]));
       maxAbs = Math.ceil(maxAbs * 1.15);
       const syOf = (v) => sPadT + ((maxAbs - v) / (2 * maxAbs)) * sPlotH;
-      sctx.strokeStyle = cGrid; sctx.fillStyle = cText; sctx.textAlign = "left";
+      sctx.save();
+      sctx.strokeStyle = cGrid;
+      sctx.setLineDash([3, 3]);
+      sctx.fillStyle = cAxis;
+      sctx.textAlign = "left";
       [-maxAbs, 0, maxAbs].forEach((lv) => {
-        const y = syOf(lv); sctx.beginPath(); sctx.moveTo(padL, y); sctx.lineTo(sw - padR, y); sctx.stroke();
-        sctx.fillText(`${lv}%`, sw - padR + 6, y + 4);
+        const y = Math.round(syOf(lv)) + 0.5;
+        sctx.beginPath(); sctx.moveTo(padL, y); sctx.lineTo(sw - padR, y); sctx.stroke();
+        sctx.fillText(`${lv}%`, sw - padR + 7, y + 4);
       });
+      sctx.restore();
       const y0 = syOf(0);
       for (let i = start; i <= end; i++) {
         const v = sym.bars[i][12]; if (v === null) continue;
@@ -1347,28 +2510,37 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
         sctx.fillStyle = v >= 0 ? cUp : cDn;
         sctx.fillRect(x - bodyW / 2, Math.min(y0, y), bodyW, Math.max(1, Math.abs(y - y0)));
       }
-      sctx.fillStyle = cText;
-      sctx.fillText("20MA 乖離率 (%)（紅=正乖離／綠=負乖離）", padL + 4, 12);
+      sctx.fillStyle = cAxis;
+      sctx.textAlign = "left";
+      sctx.fillText("20MA 乖離率 (%)：紅=正乖離 ｜ 綠=負乖離", padL + 2, 14);
     }
 
+    // Crosshair + Telemetry Readout
     if (state.hoverIdx >= start && state.hoverIdx <= end) {
+      const hb = sym.bars[state.hoverIdx];
       const hx = xOf(state.hoverIdx);
-      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = cText; ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, h - padB); ctx.stroke(); ctx.restore();
-      sctx.save(); sctx.setLineDash([4, 4]); sctx.strokeStyle = cText; sctx.beginPath(); sctx.moveTo(hx, sPadT); sctx.lineTo(hx, sh - sPadB); sctx.stroke(); sctx.restore();
-      const b = sym.bars[state.hoverIdx];
-      const tags = [];
-      if (b[15] === 1) tags.push("★真實低點");
-      if (b[15] === -1) tags.push("★真實高點");
-      if (lowSet.has(state.hoverIdx)) tags.push("▲偵測低訊號");
-      if (highSet.has(state.hoverIdx)) tags.push("▼偵測高訊號");
-      if (b[16] === 1) tags.push("除息日");
-      const b20v = getBreadth(b[0], 0);
-      document.getElementById("crosshair-readout").textContent =
-        `${b[0]} ｜ 開 ${fmt(b[1])} 高 ${fmt(b[2])} 低 ${fmt(b[3])} 收 ${fmt(b[4])} ｜ MA20 ${fmt(b[7])} ｜ 乖離 ${fmt(b[12])}% ｜ RSI ${fmt(b[9], 1)} ｜ K ${fmt(b[10], 1)} ｜ 寬度20MA ${fmt(b20v, 1)}% ${tags.length ? "｜ " + tags.join(" ") : ""}`;
+      const hy = yOf(hb[4]);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = cCross;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, h - padB); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padL, hy); ctx.lineTo(w - padR, hy); ctx.stroke();
+      ctx.restore();
+
+      ctx.font = "600 11px " + fontNum;
+      drawAxisPill(ctx, w - padR + 2, hy, padR - 5, hb[4] >= 1000 ? hb[4].toFixed(0) : hb[4].toFixed(1), cAccent, cAccentFg);
+
+      sctx.save();
+      sctx.setLineDash([4, 4]);
+      sctx.strokeStyle = cCross;
+      sctx.lineWidth = 1;
+      sctx.beginPath(); sctx.moveTo(hx, sPadT); sctx.lineTo(hx, sh - sPadB); sctx.stroke();
+      sctx.restore();
+
+      renderTelemetryReadout(sym, state.hoverIdx, lowSet, highSet);
     } else {
-      const last = sym.bars[end];
-      document.getElementById("crosshair-readout").textContent =
-        `${sym.code} ${sym.name} ｜ 最新 ${last[0]} 收 ${fmt(last[4])} ｜ 20MA ${fmt(last[7])}（乖離 ${fmt(last[12])}%）｜ RSI ${fmt(last[9], 1)} ｜ KD K ${fmt(last[10], 1)} ｜ 移動滑鼠可查每日數值`;
+      renderTelemetryReadout(sym, end, lowSet, highSet);
     }
 
     mainCanvas._meta = { start, end, padL, plotW, visibleCount };
@@ -1488,10 +2660,18 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
     document.getElementById("setup-cards-grid").innerHTML = DATA.setupDefs
       .map((s) => {
         const isLow = s.direction === "LOW", o = s.out_of_sample, ins = s.in_sample, idx = s.full_indices;
-        return `<article class="setup-card ${isLow ? "low-card" : "high-card"}">
-          <div class="setup-title-row"><h3 style="margin:0;font-size:1rem;">${s.id}｜${s.name}</h3><span class="setup-badge ${isLow ? "badge-low" : "badge-high"}">${isLow ? "波段低點" : "波段高點"}</span></div>
-          <p style="margin:0;font-size:0.84rem;color:var(--muted);">${s.summary}</p>
-          <div class="setup-formula num">${s.formula_text}</div>
+        const iconSvg = isLow
+          ? '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><polygon points="5,1 9.5,9 0.5,9" fill="currentColor"/></svg>'
+          : '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><polygon points="5,9 9.5,1 0.5,1" fill="currentColor"/></svg>';
+        return `<article class="setup-card">
+          <div class="setup-card-head">
+            <h3>${s.id} · ${s.name}</h3>
+            <span class="setup-badge ${isLow ? "badge-low" : "badge-high"}">${iconSvg}${isLow ? "波段低點" : "波段高點"}</span>
+          </div>
+          <div class="setup-card-body">
+            <p class="setup-summary">${s.summary}</p>
+            <div class="setup-formula num">${s.formula_text}</div>
+          </div>
           <div class="setup-metrics-grid num">
             <div class="mini-stat"><div class="k">OOS 命中率 (IS)</div><div class="v ${isLow ? "text-up" : "text-dn"}">${o.hit_rate_pct}% <small style="color:var(--muted);font-weight:400">(${ins.hit_rate_pct}%)</small></div></div>
             <div class="mini-stat"><div class="k">OOS Lift 倍數</div><div class="v">${o.lift}x</div></div>
@@ -1528,38 +2708,64 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
     const canvas = document.getElementById(canvasId);
     if (!canvas || document.getElementById("panel-setups").hidden) return;
     const { ctx, w, h } = resizeCanvasHiDPI(canvas, 225);
-    const cBg = getCSSVar("--surface", "#fff"), cGrid = getCSSVar("--border", "#d5dce6"), cText = getCSSVar("--muted", "#526277");
+    const cBg = getCSSVar("--surface", "#ffffff");
+    const cGrid = getCSSVar("--chart-grid", "#e2e8f0");
+    const cAxis = getCSSVar("--chart-axis", "#475569");
+    const cText = getCSSVar("--text", "#0f172a");
+    const fontNum = getCSSVar("--font-num", "monospace");
+
     ctx.fillStyle = cBg; ctx.fillRect(0, 0, w, h);
     if (!values || !values.length) {
-      ctx.fillStyle = cText; ctx.font = "13px " + getCSSVar("--font-ui", "sans-serif"); ctx.textAlign = "center";
+      ctx.fillStyle = cAxis; ctx.font = "13px " + getCSSVar("--font-ui", "sans-serif"); ctx.textAlign = "center";
       ctx.fillText("無足夠樣本", w / 2, h / 2); return;
     }
     const counts = bins.map(() => 0);
     for (const v of values) for (let i = 0; i < bins.length; i++) if (v >= bins[i].min && v < bins[i].max) { counts[i]++; break; }
     const maxC = Math.max(1, ...counts);
-    const padL = 38, padR = 16, padT = 30, padB = 34;
+    const padL = 38, padR = 14, padT = 30, padB = 34;
     const pw = w - padL - padR, ph = h - padT - padB, bw = pw / bins.length;
-    ctx.strokeStyle = cGrid; ctx.font = "11px " + getCSSVar("--font-num", "monospace"); ctx.fillStyle = cText; ctx.textAlign = "right";
+
+    ctx.save();
+    ctx.strokeStyle = cGrid;
+    ctx.setLineDash([3, 3]);
+    ctx.font = "11px " + fontNum;
+    ctx.fillStyle = cAxis;
+    ctx.textAlign = "right";
     for (let g = 0; g <= 3; g++) {
-      const y = padT + ph - (ph * g) / 3;
+      const y = Math.round(padT + ph - (ph * g) / 3) + 0.5;
       ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-      ctx.fillText(`${Math.round((maxC * g) / 3)}`, padL - 6, y + 4);
+      ctx.fillText(`${Math.round((maxC * g) / 3)}`, padL - 7, y + 4);
     }
+    ctx.restore();
+
     ctx.textAlign = "center";
+    ctx.font = "11px " + fontNum;
     bins.forEach((b, i) => {
-      const bh = (counts[i] / maxC) * ph, x = padL + i * bw + 3, y = padT + ph - bh;
-      ctx.fillStyle = color; ctx.fillRect(x, y, Math.max(2, bw - 6), bh);
-      ctx.fillStyle = cText; ctx.fillText(b.label, padL + (i + 0.5) * bw, h - 14);
-      if (counts[i] > 0) ctx.fillText(`${((counts[i] / values.length) * 100).toFixed(0)}%`, padL + (i + 0.5) * bw, Math.max(18, y - 4));
+      const bh = (counts[i] / maxC) * ph;
+      const x = padL + i * bw + 4;
+      const barW = Math.max(3, bw - 8);
+      const y = padT + ph - bh;
+      ctx.fillStyle = color;
+      if (bh > 0) {
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(x, y, barW, bh, [3, 3, 0, 0]) : ctx.rect(x, y, barW, bh);
+        ctx.fill();
+      }
+      ctx.fillStyle = cAxis;
+      ctx.fillText(b.label, padL + (i + 0.5) * bw, h - 13);
+      if (counts[i] > 0) {
+        ctx.fillStyle = cText;
+        ctx.fillText(`${((counts[i] / values.length) * 100).toFixed(0)}%`, padL + (i + 0.5) * bw, Math.max(18, y - 5));
+      }
     });
-    ctx.textAlign = "right"; ctx.fillStyle = cText;
-    ctx.fillText(`n=${values.length} (${unitLabel})`, w - padR, 14);
+    ctx.textAlign = "right"; ctx.fillStyle = cAxis;
+    ctx.fillText(`n=${values.length}（${unitLabel}）`, w - padR, 14);
   }
 
   function drawDistributions() {
     const sid = document.getElementById("dist-setup-select").value;
     const dist = DATA.oosDistributions[sid] || { errors: [], lags: [] };
-    const col = sid.startsWith("L") ? getCSSVar("--tw-up", "#c62828") : getCSSVar("--tw-dn", "#166534");
+    const col = sid.startsWith("L") ? getCSSVar("--tw-up", "#be123c") : getCSSVar("--tw-dn", "#047857");
     drawHistogram("hist-error-canvas", dist.errors, [
       { min: -999, max: 0, label: "<0%" }, { min: 0, max: 2, label: "0-2%" }, { min: 2, max: 4, label: "2-4%" },
       { min: 4, max: 6, label: "4-6%" }, { min: 6, max: 9, label: "6-9%" }, { min: 9, max: 14, label: "9-14%" }, { min: 14, max: 999, label: "≥14%" },
@@ -1567,7 +2773,7 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
     drawHistogram("hist-lag-canvas", dist.lags, [
       { min: -3, max: -1, label: "-3~-2" }, { min: -1, max: 1, label: "-1~0" }, { min: 1, max: 3, label: "1~2" },
       { min: 3, max: 5, label: "3~4" }, { min: 5, max: 7, label: "5~6" }, { min: 7, max: 9, label: "7~8" }, { min: 9, max: 11, label: "9~10" },
-    ], getCSSVar("--accent", "#0f4c81"), "延遲日");
+    ], getCSSVar("--accent", "#0b57a4"), "延遲日");
   }
 
   const collator = new Intl.Collator("zh-Hant-TW", { numeric: true, sensitivity: "base" });
@@ -1618,14 +2824,19 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
   function renderScannerTab() {
     const b = DATA.latestBreadth;
     document.getElementById("breadth-gauges").innerHTML = [
-      ["站上 20MA 比例（180 檔池）", b.breadth_ma20, 100],
-      ["站上 60MA 比例（180 檔池）", b.breadth_ma60, 100],
-      ["池內 RSI<30 超賣比例", b.breadth_rsi_lt30, 100],
-      ["池內 RSI>70 過熱比例", b.breadth_rsi_gt70, 100],
-    ].map(([label, val, max]) => `<div class="gauge-card">
-      <div style="display:flex;justify-content:space-between;font-size:0.84rem;"><span>${label}</span><strong class="num">${fmt(val, 1)}%</strong></div>
-      <progress max="${max}" value="${Number(val) || 0}">${fmt(val, 1)}%</progress>
-    </div>`).join("");
+      ["站上 20MA 比例（180 檔池）", b.breadth_ma20, ""],
+      ["站上 60MA 比例（180 檔池）", b.breadth_ma60, ""],
+      ["池內 RSI<30 超賣比例", b.breadth_rsi_lt30, "up"],
+      ["池內 RSI>70 過熱比例", b.breadth_rsi_gt70, "dn"],
+    ].map(([label, val, tone]) => {
+      const pct = Math.max(0, Math.min(100, Number(val) || 0));
+      return `<div class="gauge-card">
+        <div class="gauge-head"><span>${label}</span><strong class="num">${fmt(val, 1)}%</strong></div>
+        <div class="gauge-track" role="progressbar" aria-label="${label}" aria-valuenow="${pct.toFixed(1)}" aria-valuemin="0" aria-valuemax="100">
+          <div class="gauge-fill ${tone}" style="width:${pct}%"></div>
+        </div>
+      </div>`;
+    }).join("");
     renderScannerRows();
   }
 
@@ -1645,8 +2856,15 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
     const shown = list.slice(0, maxRender);
     document.getElementById("scan-count").textContent =
       `符合條件：${list.length} 筆${list.length > maxRender ? `（顯示最新前 ${maxRender} 筆）` : ""}`;
+    if (!shown.length) {
+      document.getElementById("scan-tbody").innerHTML =
+        `<tr><td colspan="11" style="text-align:center;padding:1.5rem;color:var(--muted);">目前篩選條件下無近期觸發訊號，請放寬市場別、條件或搜尋關鍵字。</td></tr>`;
+      return;
+    }
     document.getElementById("scan-tbody").innerHTML = shown.map((r) => {
       const bClass = r.direction === "LOW" ? "badge-low" : "badge-high";
+      const biasCls = Number(r.bias20) >= 0 ? "text-up" : "text-dn";
+      const rsCls = Number(r.rs_20d) >= 0 ? "text-up" : "text-dn";
       return `<tr>
         <td class="num">${r.date}</td>
         <th scope="row"><button type="button" class="stock-link num" data-jump="${r.code}">${r.code}</button></th>
@@ -1654,10 +2872,10 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
         <td>${r.market}</td>
         <td><span class="setup-badge ${bClass}">${r.setup_id}</span></td>
         <td class="num num-col">${fmt(r.close)}</td>
-        <td class="num num-col">${fmt(r.bias20)}%</td>
+        <td class="num num-col ${biasCls}">${fmt(r.bias20)}%</td>
         <td class="num num-col">${fmt(r.rsi14, 1)}</td>
         <td class="num num-col">${fmt(r.kd_k, 1)}</td>
-        <td class="num num-col">${fmt(r.rs_20d)}%</td>
+        <td class="num num-col ${rsCls}">${fmt(r.rs_20d)}%</td>
         <td class="num num-col">${fmt(r.breadth_ma20, 1)}%</td>
       </tr>`;
     }).join("");
@@ -1684,7 +2902,6 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
     const val = e.target.value;
     const shown = populateSymbolSelect(val);
     clearTimeout(filterDebounce);
-    // 若精確命中 4 碼代碼或僅剩 1 檔符合，自動載入該檔 K 線
     const kw = val.trim().toLowerCase();
     const exact = shown.find((s) => s.code.toLowerCase() === kw);
     if (exact || (kw && shown.length === 1)) {
@@ -1757,7 +2974,7 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
         state.viewBars = 0;
         document.getElementById("symbol-filter").value = "";
         populateSymbolSelect("");
-        document.getElementById("symbol-select").value = parsed.code;
+        syncSymbolSelect(parsed.code);
         showAlert("");
         drawMainAndSubCharts();
       } catch (err) {
@@ -1780,6 +2997,7 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
   let resizeTimer = null;
   window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(drawAllVisibleCharts, 120); });
 
+  syncThemeUI();
   renderHeaderAndKPIs();
   populateSymbolSelect("");
   renderSetupsTab();
