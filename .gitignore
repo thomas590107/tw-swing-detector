@@ -3,4 +3,7 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 data/raw/
+site/
+docs/
+output/tw_swing_dashboard.html
 *.log

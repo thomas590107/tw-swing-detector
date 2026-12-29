@@ -120,10 +120,14 @@ class TestSwingPipeline(unittest.TestCase):
         self.assertEqual(len(events), 2)
 
     def test_dashboard_html_integrity(self) -> None:
-        """若已產出儀表板，驗證 DOM id 一致、內嵌 JSON 無 NaN 且含開發者署名。"""
-        html_path = OUTPUT_DIR / "tw_swing_dashboard.html"
+        """若已產出儀表板，驗證 DOM id 一致、內嵌 JSON 無 NaN、含開發者署名與全市場分檔結構。"""
+        from src.config import SITE_DIR
+
+        html_path = SITE_DIR / "index.html"
         if not html_path.exists():
-            self.skipTest("尚未產出 tw_swing_dashboard.html")
+            html_path = OUTPUT_DIR / "tw_swing_dashboard.html"
+        if not html_path.exists():
+            self.skipTest("尚未產出儀表板 HTML")
         text = html_path.read_text(encoding="utf-8")
         self.assertIn("開發者：Thomas", text)
         self.assertNotIn("bars[i][19]", text)
@@ -141,6 +145,19 @@ class TestSwingPipeline(unittest.TestCase):
         js_ids = set(re.findall(r'getElementById\("([^"]+)"\)', text))
         missing = js_ids - html_ids
         self.assertEqual(missing, set(), f"JS 參照到不存在的 DOM ID：{missing}")
+
+        # 若存在 site/data/s 分檔目錄，抽樣驗證個股 JSON 完整性
+        stocks_dir = SITE_DIR / "data" / "s"
+        if stocks_dir.exists():
+            json_files = sorted(stocks_dir.glob("*.json"))
+            self.assertGreaterEqual(len(json_files), 150, "分檔個股 JSON 數量過少")
+            # 首頁應維持輕量秒開（< 3.5 MB）
+            self.assertLess(html_path.stat().st_size, 3.5 * 1024 * 1024, "首頁 index.html 過大")
+            for sample_p in [json_files[0], json_files[len(json_files) // 2], json_files[-1]]:
+                sdata = json.loads(sample_p.read_text(encoding="utf-8"))
+                self.assertIn("bars", sdata)
+                self.assertGreaterEqual(len(sdata["bars"]), 30)
+                self.assertEqual(len(sdata["bars"][0]), 18)
 
 
 if __name__ == "__main__":

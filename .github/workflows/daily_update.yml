@@ -8,15 +8,20 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
-  group: daily-tw-swing-update
+  group: pages
   cancel-in-progress: false
 
 jobs:
-  update-dashboard:
+  build-and-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Checkout repository
@@ -33,26 +38,21 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Restore raw market data cache
+      - name: Restore full-market raw data cache
         uses: actions/cache@v4
         with:
           path: data/raw
-          key: tw-raw-data-${{ github.run_id }}
+          key: tw-all-raw-${{ github.run_id }}
           restore-keys: |
-            tw-raw-data-
+            tw-all-raw-
 
-      - name: Fetch latest Taiwan market data and rebuild dashboard
+      - name: Fetch all TWSE/TPEx stocks, run research pipeline & build static site
         run: python3 run_pipeline.py --refresh
 
-      - name: Run automated unit tests (No-Lookahead & HTML integrity)
+      - name: Run automated unit tests (No-Lookahead & full-market integrity)
         run: python3 -m unittest discover -s tests -v
 
-      - name: Sync dashboard to GitHub Pages (/docs/index.html)
-        run: |
-          mkdir -p docs
-          cp output/tw_swing_dashboard.html docs/index.html
-
-      - name: Commit and push updated data & dashboard
+      - name: Commit lightweight research summaries to main (if changed)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -60,11 +60,22 @@ jobs:
           LATEST_DATE=$(python3 -c "import json; print(json.load(open('output/evaluation_summary.json', encoding='utf-8')).get('latest_date', 'unknown'))")
           echo "Latest trading date: ${LATEST_DATE}"
 
-          git add data/universe.csv docs/index.html output/
+          git add data/universe.csv data/all_stocks.csv output/evaluation_summary.json output/feature_discovery.csv output/latest_signals.csv output/market_breadth.csv output/research_report.md output/setup_definitions.json output/setup_metrics.csv
           if git diff --cached --quiet; then
-            echo "今日無新增資料變動（可能為台股休市日），略過提交。"
-            exit 0
+            echo "今日無新增研究摘要變動（可能為休市日），略過 Git 提交，照常確保站點同步。"
+          else
+            git commit -m "chore(data): 每日盤後自動更新全上市櫃資料與研究摘要 (${LATEST_DATE})"
+            git push origin HEAD:main
           fi
 
-          git commit -m "chore(data): 每日盤後自動更新台股資料與儀表板 (${LATEST_DATE})"
-          git push origin HEAD:main
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload full-market static site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy full-market dashboard to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

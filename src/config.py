@@ -6,7 +6,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 RAW_DIR = DATA_DIR / "raw"
 OUTPUT_DIR = PROJECT_ROOT / "output"
+SITE_DIR = PROJECT_ROOT / "site"
 UNIVERSE_FILE = DATA_DIR / "universe.csv"
+ALL_STOCKS_FILE = DATA_DIR / "all_stocks.csv"
 
 # 日期區間設定（暖機期確保 60MA / ATR14 / RSI14 於正式研究起點已就緒）
 WARMUP_START_DATE = "2016-09-01"
@@ -14,8 +16,14 @@ STUDY_START_DATE = "2017-01-01"
 IN_SAMPLE_END = "2022-12-31"
 OUT_OF_SAMPLE_START = "2023-01-01"
 
-# Yahoo Finance epoch 區間（2016-09-01 ~ 2027-01-15）
+# 全市場 ~1,900 檔個股前端保留近 5 年 K 線（大盤雙指數維持完整 10 年）
+FULL_MARKET_WARMUP_START = "2021-07-01"
+FULL_MARKET_CHART_START = "2022-01-01"
+ALL_STOCK_MIN_BARS = 60
+
+# Yahoo Finance epoch 區間（2016-09-01 起；迄日於下載時動態取目前時間+2日）
 YAHOO_PERIOD1 = 1472688000
+YAHOO_PERIOD1_5Y = 1625097600  # 2021-07-01 00:00:00 UTC
 YAHOO_PERIOD2 = 1800000000
 
 # 180 檔寬度池目標規模

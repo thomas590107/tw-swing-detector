@@ -16,8 +16,11 @@ import pandas as pd
 import requests
 
 from .config import (
+    ALL_STOCKS_FILE,
+    ALL_STOCK_MIN_BARS,
     FALLBACK_TPEX_UNIVERSE,
     FALLBACK_TWSE_UNIVERSE,
+    FULL_MARKET_WARMUP_START,
     HTTP_HEADERS,
     MIN_HISTORY_BARS,
     RAW_DIR,
@@ -26,6 +29,7 @@ from .config import (
     UNIVERSE_FILE,
     WARMUP_START_DATE,
     YAHOO_PERIOD1,
+    YAHOO_PERIOD1_5Y,
     YAHOO_PERIOD2,
 )
 
@@ -64,9 +68,17 @@ def _parse_float(value: object) -> float:
 
 
 def _normalize_date(raw_date: str) -> Optional[str]:
-    """支援西元年 YYYY/MM/DD、YYYY-MM-DD 與民國年 YYY/MM/DD 轉換為 YYYY-MM-DD。"""
+    """支援西元年 YYYY/MM/DD、YYYY-MM-DD、YYYYMMDD 與民國年 YYY/MM/DD、YYYMMDD 轉換為 YYYY-MM-DD。"""
     s = str(raw_date).strip().replace("-", "/")
     s = re.sub(r"[^0-9/]", "", s)
+    if "/" not in s:
+        if len(s) == 7 and s.isdigit():
+            year, month, day = int(s[:3]) + 1911, int(s[3:5]), int(s[5:7])
+            return f"{year:04d}-{month:02d}-{day:02d}"
+        if len(s) == 8 and s.isdigit():
+            year, month, day = int(s[:4]), int(s[4:6]), int(s[6:8])
+            return f"{year:04d}-{month:02d}-{day:02d}"
+        return None
     parts = s.split("/")
     if len(parts) != 3:
         return None
@@ -113,10 +125,11 @@ def _request_json(url: str, timeout: int = 20, retries: int = 3) -> Optional[obj
     return None
 
 
-def fetch_candidate_universe() -> List[Dict[str, object]]:
-    """從 TWSE 與 TPEx 官方 OpenAPI 取得高流動性候選名單（含備援清單）。"""
-    twse_candidates: List[Dict[str, object]] = []
-    tpex_candidates: List[Dict[str, object]] = []
+def fetch_all_market_snapshot() -> Tuple[List[Dict[str, object]], Dict[str, Dict[str, object]]]:
+    """一次向 TWSE 與 TPEx 官方 OpenAPI 取得全部上市櫃普通股名單與當日最新收盤 OHLCV。"""
+    twse_all: List[Dict[str, object]] = []
+    tpex_all: List[Dict[str, object]] = []
+    latest_bars: Dict[str, Dict[str, object]] = {}
 
     twse_data = _request_json("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL", timeout=20, retries=2)
     if isinstance(twse_data, list):
@@ -126,9 +139,13 @@ def fetch_candidate_universe() -> List[Dict[str, object]]:
             if not _is_ordinary_stock(code):
                 continue
             val = _parse_int(row.get("TradeValue"))
-            if val <= 0:
-                continue
-            twse_candidates.append(
+            dt_str = _normalize_date(str(row.get("Date", "")))
+            o = _parse_float(row.get("OpeningPrice"))
+            h = _parse_float(row.get("HighestPrice"))
+            l = _parse_float(row.get("LowestPrice"))
+            c = _parse_float(row.get("ClosingPrice"))
+            vol = _parse_int(row.get("TradeVolume"))
+            twse_all.append(
                 {
                     "code": code,
                     "name": name,
@@ -137,8 +154,19 @@ def fetch_candidate_universe() -> List[Dict[str, object]]:
                     "trade_value": val,
                 }
             )
-        twse_candidates.sort(key=lambda x: int(x["trade_value"]), reverse=True)
-        LOGGER.info("TWSE OpenAPI 取得有效普通股 %d 檔", len(twse_candidates))
+            if dt_str and np.isfinite(o) and np.isfinite(h) and np.isfinite(l) and np.isfinite(c) and c > 0 and h >= l:
+                latest_bars[code] = {
+                    "date": dt_str,
+                    "open": round(o, 4),
+                    "high": round(h, 4),
+                    "low": round(l, 4),
+                    "close": round(c, 4),
+                    "volume": max(0, vol),
+                    "is_ex_div": 0,
+                    "div_amount": 0.0,
+                }
+        twse_all.sort(key=lambda x: int(x["trade_value"]), reverse=True)
+        LOGGER.info("TWSE OpenAPI 取得全部普通股 %d 檔", len(twse_all))
 
     tpex_data = _request_json(
         "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes",
@@ -152,9 +180,13 @@ def fetch_candidate_universe() -> List[Dict[str, object]]:
             if not _is_ordinary_stock(code):
                 continue
             val = _parse_int(row.get("TransactionAmount"))
-            if val <= 0:
-                continue
-            tpex_candidates.append(
+            dt_str = _normalize_date(str(row.get("Date", "")))
+            o = _parse_float(row.get("Open"))
+            h = _parse_float(row.get("High"))
+            l = _parse_float(row.get("Low"))
+            c = _parse_float(row.get("Close"))
+            vol = _parse_int(row.get("TradingShares"))
+            tpex_all.append(
                 {
                     "code": code,
                     "name": name,
@@ -163,46 +195,61 @@ def fetch_candidate_universe() -> List[Dict[str, object]]:
                     "trade_value": val,
                 }
             )
-        tpex_candidates.sort(key=lambda x: int(x["trade_value"]), reverse=True)
-        LOGGER.info("TPEx OpenAPI 取得有效普通股 %d 檔", len(tpex_candidates))
+            if dt_str and np.isfinite(o) and np.isfinite(h) and np.isfinite(l) and np.isfinite(c) and c > 0 and h >= l:
+                latest_bars[code] = {
+                    "date": dt_str,
+                    "open": round(o, 4),
+                    "high": round(h, 4),
+                    "low": round(l, 4),
+                    "close": round(c, 4),
+                    "volume": max(0, vol),
+                    "is_ex_div": 0,
+                    "div_amount": 0.0,
+                }
+        tpex_all.sort(key=lambda x: int(x["trade_value"]), reverse=True)
+        LOGGER.info("TPEx OpenAPI 取得全部普通股 %d 檔", len(tpex_all))
 
-    # 補足備援名單（防止 API 異常或樣本不足）
-    seen_twse = {str(x["code"]) for x in twse_candidates}
+    # 補足備援名單（防止官方 API 暫時異常，並跨市場去重避免轉上市股重複）
+    seen_all = {str(x["code"]) for x in twse_all} | {str(x["code"]) for x in tpex_all}
     for code, name in FALLBACK_TWSE_UNIVERSE:
-        if code not in seen_twse:
-            twse_candidates.append(
-                {
-                    "code": code,
-                    "name": name,
-                    "market": "TWSE",
-                    "yahoo_symbol": f"{code}.TW",
-                    "trade_value": 0,
-                }
-            )
-
-    seen_tpex = {str(x["code"]) for x in tpex_candidates}
+        if code not in seen_all:
+            twse_all.append({"code": code, "name": name, "market": "TWSE", "yahoo_symbol": f"{code}.TW", "trade_value": 0})
+            seen_all.add(code)
     for code, name in FALLBACK_TPEX_UNIVERSE:
-        if code not in seen_tpex:
-            tpex_candidates.append(
-                {
-                    "code": code,
-                    "name": name,
-                    "market": "TPEx",
-                    "yahoo_symbol": f"{code}.TWO",
-                    "trade_value": 0,
-                }
-            )
+        if code not in seen_all:
+            tpex_all.append({"code": code, "name": name, "market": "TPEx", "yahoo_symbol": f"{code}.TWO", "trade_value": 0})
+            seen_all.add(code)
 
-    return twse_candidates[:165] + tpex_candidates[:75]
+    # 確保最終清單完全無重複 code（上市優先）
+    combined = []
+    final_seen = set()
+    for x in twse_all + tpex_all:
+        c = str(x["code"])
+        if c not in final_seen:
+            final_seen.add(c)
+            combined.append(x)
+    return combined, latest_bars
 
 
-def fetch_yahoo_symbol(yahoo_sym: str) -> Optional[pd.DataFrame]:
+def fetch_candidate_universe() -> List[Dict[str, object]]:
+    """從全市場清單中取出流動性前段候選名單（供 180 檔寬度核心池篩選）。"""
+    all_list, _ = fetch_all_market_snapshot()
+    twse_c = [x for x in all_list if x["market"] == "TWSE"][:165]
+    tpex_c = [x for x in all_list if x["market"] == "TPEx"][:75]
+    return twse_c + tpex_c
+
+
+def fetch_yahoo_symbol(
+    yahoo_sym: str,
+    period1: int = YAHOO_PERIOD1,
+    min_start_date: str = WARMUP_START_DATE,
+) -> Optional[pd.DataFrame]:
     """向 Yahoo Finance v8 Chart API 下載未還原 OHLCV 與除息事件（UTC+8 日期）。"""
     encoded = quote(yahoo_sym, safe="")
     period2 = max(YAHOO_PERIOD2, int(time.time()) + 172800)
     url = (
         f"https://query1.finance.yahoo.com/v8/finance/chart/{encoded}"
-        f"?period1={YAHOO_PERIOD1}&period2={period2}&interval=1d&events=div,split"
+        f"?period1={period1}&period2={period2}&interval=1d&events=div,split"
     )
     payload = _request_json(url, timeout=18, retries=3)
     if not isinstance(payload, dict):
@@ -239,7 +286,7 @@ def fetch_yahoo_symbol(yahoo_sym: str) -> Optional[pd.DataFrame]:
         if o <= 0 or h <= 0 or l <= 0 or c <= 0 or h < l:
             continue
         dt_str = datetime.fromtimestamp(int(ts), tz=TAIPEI_TZ).strftime("%Y-%m-%d")
-        if dt_str < WARMUP_START_DATE:
+        if dt_str < min_start_date:
             continue
         rows.append(
             {
@@ -650,3 +697,118 @@ def load_all_data(
         len(twse_final), len(tpex_final), len(universe_df), len(twii_df), twii_df["date"].max(), len(otc_df), otc_df["date"].max(),
     )
     return universe_df, twii_df, otc_df, stock_dfs
+
+
+def _merge_latest_bar(df: pd.DataFrame, bar: Optional[Dict[str, object]]) -> pd.DataFrame:
+    """若官方盤後快照日期新於現有 DataFrame，安全增量附加單日 K 棒。"""
+    if not bar:
+        return df
+    bar_date = str(bar["date"])
+    if not df.empty and bar_date <= str(df["date"].max()):
+        return df
+    merged = (
+        pd.concat([df, pd.DataFrame([bar])[RAW_COLUMNS]], ignore_index=True)
+        .drop_duplicates("date", keep="last")
+        .sort_values("date")
+        .reset_index(drop=True)
+    )
+    return merged
+
+
+def _days_between(d1: str, d2: str) -> int:
+    try:
+        t1 = datetime.strptime(d1[:10], "%Y-%m-%d")
+        t2 = datetime.strptime(d2[:10], "%Y-%m-%d")
+        return abs((t2 - t1).days)
+    except Exception:
+        return 9999
+
+
+def load_full_market_stocks(
+    core_stock_dfs: Dict[str, pd.DataFrame],
+    latest_twii_date: str,
+    refresh: bool = False,
+    use_cache: bool = False,
+) -> Tuple[pd.DataFrame, Dict[str, pd.DataFrame]]:
+    """載入或下載全部上市櫃普通股（近 5 年日線）：核心 180 檔沿用 10 年資料，其餘採快取＋每日官方增量或 Yahoo 補抓。"""
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    latest_bars: Dict[str, Dict[str, object]] = {}
+
+    if use_cache and ALL_STOCKS_FILE.exists():
+        all_candidates = pd.read_csv(ALL_STOCKS_FILE, dtype={"code": str}).to_dict(orient="records")
+    else:
+        all_candidates, latest_bars = fetch_all_market_snapshot()
+        if not all_candidates and ALL_STOCKS_FILE.exists():
+            all_candidates = pd.read_csv(ALL_STOCKS_FILE, dtype={"code": str}).to_dict(orient="records")
+
+    full_dfs: Dict[str, pd.DataFrame] = {}
+    to_download: List[Dict[str, object]] = []
+    incremental_count = 0
+
+    for item in all_candidates:
+        code = str(item["code"])
+        # 1. 核心 180 檔直接沿用完整 10 年資料（並視需要補上官方當日快照）
+        if code in core_stock_dfs:
+            df = _merge_latest_bar(core_stock_dfs[code], latest_bars.get(code))
+            full_dfs[code] = df
+            continue
+
+        cpath = RAW_DIR / f"{_safe_filename(code)}.csv"
+        cached = _load_csv_cache(cpath) if cpath.exists() else None
+        if cached is not None and len(cached) >= ALL_STOCK_MIN_BARS:
+            max_dt = str(cached["date"].max())
+            # 若使用快取模式，或本地快取距離最新交易日 ≤ 7 天，直接以官方盤後快照秒級增量更新
+            if use_cache or _days_between(max_dt, latest_twii_date) <= 7:
+                updated = _merge_latest_bar(cached, latest_bars.get(code))
+                if len(updated) > len(cached):
+                    updated.to_csv(cpath, index=False)
+                    incremental_count += 1
+                full_dfs[code] = updated
+                continue
+
+        if not use_cache:
+            to_download.append(item)
+
+    if to_download:
+        LOGGER.info("全市場模式：準備下載 %d 檔上市櫃個股近 5.5 年未還原日線（12 執行緒併發）...", len(to_download))
+        with ThreadPoolExecutor(max_workers=12) as ex:
+            fut_map = {
+                ex.submit(
+                    fetch_yahoo_symbol,
+                    str(item["yahoo_symbol"]),
+                    YAHOO_PERIOD1_5Y,
+                    FULL_MARKET_WARMUP_START,
+                ): item
+                for item in to_download
+            }
+            done = 0
+            for fut in as_completed(fut_map):
+                item = fut_map[fut]
+                code = str(item["code"])
+                done += 1
+                try:
+                    df = fut.result()
+                except Exception:
+                    df = None
+                cpath = RAW_DIR / f"{_safe_filename(code)}.csv"
+                if df is not None and len(df) >= ALL_STOCK_MIN_BARS:
+                    df = _merge_latest_bar(df, latest_bars.get(code))
+                    df.to_csv(cpath, index=False)
+                    full_dfs[code] = df
+                else:
+                    fb = _load_csv_cache(cpath)
+                    if fb is not None and len(fb) >= ALL_STOCK_MIN_BARS:
+                        full_dfs[code] = _merge_latest_bar(fb, latest_bars.get(code))
+                if done % 150 == 0 or done == len(to_download):
+                    LOGGER.info("全市場下載進度 %d / %d（累計有效個股 %d 檔）", done, len(to_download), len(full_dfs))
+
+    valid_meta = [x for x in all_candidates if str(x["code"]) in full_dfs]
+    all_stocks_df = pd.DataFrame(valid_meta)
+    all_stocks_df.to_csv(ALL_STOCKS_FILE, index=False)
+    twse_n = int((all_stocks_df["market"] == "TWSE").sum()) if not all_stocks_df.empty else 0
+    tpex_n = int((all_stocks_df["market"] == "TPEx").sum()) if not all_stocks_df.empty else 0
+    LOGGER.info(
+        "全市場可查詢池就緒：上市 %d 檔 + 上櫃 %d 檔 = 共 %d 檔（增量快取更新 %d 檔，新下載 %d 檔）",
+        twse_n, tpex_n, len(all_stocks_df), incremental_count, len(to_download),
+    )
+    return all_stocks_df, full_dfs

@@ -1,11 +1,11 @@
 # 台灣股市波段高低點量化研究與互動儀表板 (`tw-swing-detector`)
 
-本專案針對**台灣加權指數（`^TWII`）**、**櫃買指數（`OTC`）**與**上市櫃流動性前 180 檔普通股（上市 130 檔＋上櫃 50 檔）**，建立近 10 年（`2017-01-01` ～ `2026-12-28`、未還原現貨價）的**零未來函數波段相對高低點量化研究管線**與**獨立單一 HTML 互動式實證儀表板**。
+本專案以**台灣加權指數（`^TWII`）**、**櫃買指數（`OTC`）**與**流動性前 180 檔核心寬度池（上市 130 檔＋上櫃 50 檔，10 年完整回測）**建立零未來函數之波段相對高低點偵測方法，並將定案規則套用至**全部上市櫃普通股（約 1,900 檔，每檔近 5 年未還原現貨 K 線）**，透過靜態分檔按需載入提供秒開互動查詢與全市場盤後掃描。
 
+- **線上完整版儀表板（支援全部上市櫃查詢）**：https://thomas590107.github.io/tw-swing-detector/
 - **開發者**：Thomas
 - **完整規格書**：[SPEC.md](./SPEC.md)
 - **實證研究報告**：[output/research_report.md](./output/research_report.md)
-- **獨立單一 HTML 互動儀表板**：[output/tw_swing_dashboard.html](./output/tw_swing_dashboard.html)（下載後雙擊即可離線開啟，零外部 CDN 相依）
 
 ---
 
@@ -24,23 +24,21 @@
 
 ## 快速開始
 
-### 1. 直接開啟互動儀表板
-下載本倉庫後，直接用瀏覽器雙擊開啟：
-- `output/tw_swing_dashboard.html`（或啟用 GitHub Pages 指向 `/docs` 目錄直接線上瀏覽）
-
-### 2. 更新最新台股收盤資料並重跑研究
+### 1. 本機建置並開啟全市場互動儀表板
 ```bash
 pip install -r requirements.txt
 python3 run_pipeline.py --refresh
+python3 -m http.server 8765 --directory site
 ```
+接著以瀏覽器開啟 `http://localhost:8765/` 即可查詢全部上市櫃個股。
 
-### 3. 執行自動化單元測試（含零未來函數驗證）
+### 2. 執行自動化單元測試（含零未來函數與全市場分檔完整性驗證）
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-### 4. GitHub Actions 每日盤後自動更新
+### 3. GitHub Actions 每日盤後自動更新與 Pages 部署
 - 排程設定於 `.github/workflows/daily_update.yml`：每週一至週五 **台灣時間 16:00（UTC 08:00）** 自動執行。
-- 自動流程：抓取最新 TWSE/TPEx 流動性名單與未還原收盤資料 → 執行 10 年期重算與單元測試驗證 → 同步 `docs/index.html` → 僅於有新資料時提交推送（休市日自動略過），並觸發 GitHub Pages 自動重新部署。
-- 您也可隨時至倉庫頁面的 **Actions → Daily Taiwan Stock Swing Update → Run workflow** 手動立即觸發更新。
+- 自動流程：還原 `data/raw` 快取 → 透過 TWSE/TPEx 官方全市場端點增量補齊當日收盤價並重算 180 檔大盤寬度與 ~1,900 檔個股訊號 → 執行單元測試 → 僅將輕量研究摘要提交回 `main`（零倉庫膨脹），並直接透過 `actions/deploy-pages@v4` 將 `site/` 發布至 GitHub Pages。
+- 亦可隨時至 **Actions → Daily Taiwan Stock Swing Update → Run workflow** 手動立即更新。
 
